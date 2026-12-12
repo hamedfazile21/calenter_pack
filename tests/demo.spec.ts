@@ -11,24 +11,25 @@ test("empty opening selects nothing; direct year and month selection; locale pre
   await expect(
     page.locator('.calender__days [aria-pressed="true"]'),
   ).toHaveCount(0);
-  await page
-    .getByRole("combobox", { name: "Year", exact: true })
-    .selectOption("1375");
-  await page
-    .getByRole("combobox", { name: "Month", exact: true })
-    .selectOption("1");
-  await expect(page.locator(".calender__monthTitle")).toHaveText("حمل ۱۳۷۵");
-  await page.getByRole("button", { name: "۱۵ حمل ۱۳۷۵", exact: true }).click();
+  await page.locator(".calender__yearSelect").click();
+  while (await page.locator('[data-year="1375"]').count() === 0) {
+    await page.getByRole("button", { name: "Previous 12 years", exact: true }).click();
+  }
+  await page.locator('[data-year="1375"]').click();
+  await page.locator(".calender__monthSelect").click();
+  await page.locator('[data-month="1"]').click();
+  await expect(page.locator(".calender__monthTitle")).toHaveText("Farvardin 1375");
+  await page.getByRole("button", { name: "15 Farvardin 1375", exact: true }).click();
   await expect(
     page.getByRole("textbox", { name: /Date of birth/ }),
-  ).toHaveValue("۱۳۷۵/۰۱/۱۵");
+  ).toHaveValue("1375/01/15");
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.getByTestId("saved")).toContainText("1996-04-03");
   await page.getByRole("button", { name: "فارسی · ایران" }).click();
   await expect(
     page.getByRole("textbox", { name: /Date of birth/ }),
   ).toHaveValue("۱۳۷۵/۰۱/۱۵");
-  await page.getByRole("button", { name: "Open calendar" }).click();
+  await page.getByRole("button", { name: "باز کردن تقویم" }).click();
   await expect(page.locator(".calender__monthTitle")).toHaveText(
     "فروردین ۱۳۷۵",
   );
@@ -82,21 +83,22 @@ test("keyboard selection and modal focus; responsive viewport", async ({
   await page.getByRole("button", { name: "Open calendar" }).focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("dialog")).toBeVisible();
-  await page
-    .getByRole("combobox", { name: "Year", exact: true })
-    .selectOption("1375");
-  await page
-    .getByRole("combobox", { name: "Month", exact: true })
-    .selectOption("1");
-  await page.getByRole("button", { name: "۱ حمل ۱۳۷۵", exact: true }).focus();
-  await page.keyboard.press("ArrowLeft");
+  await page.locator(".calender__yearSelect").click();
+  while (await page.locator('[data-year="1375"]').count() === 0) {
+    await page.getByRole("button", { name: "Previous 12 years", exact: true }).click();
+  }
+  await page.locator('[data-year="1375"]').click();
+  await page.locator(".calender__monthSelect").click();
+  await page.locator('[data-month="1"]').click();
+  await page.getByRole("button", { name: "1 Farvardin 1375", exact: true }).focus();
+  await page.keyboard.press("ArrowRight");
   await expect(
-    page.getByRole("button", { name: "۲ حمل ۱۳۷۵", exact: true }),
+    page.getByRole("button", { name: "2 Farvardin 1375", exact: true }),
   ).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(
     page.getByRole("textbox", { name: /Date of birth/ }),
-  ).toHaveValue("۱۳۷۵/۰۱/۰۲");
+  ).toHaveValue("1375/01/02");
   await expect(
     page.getByRole("textbox", { name: /Date of birth/ }),
   ).toBeFocused();

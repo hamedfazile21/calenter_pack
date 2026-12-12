@@ -9,7 +9,36 @@ import {
 export { jalaaliMonthLength, j2d, d2j };
 export type Day = { jy: number; jm: number; jd: number };
 export const MIN_YEAR = 1200;
+const persianMonths = [
+  "فروردین",
+  "اردیبهشت",
+  "خرداد",
+  "تیر",
+  "مرداد",
+  "شهریور",
+  "مهر",
+  "آبان",
+  "آذر",
+  "دی",
+  "بهمن",
+  "اسفند",
+];
 export const months = {
+  en: [
+    "Farvardin",
+    "Ordibehesht",
+    "Khordad",
+    "Tir",
+    "Mordad",
+    "Shahrivar",
+    "Mehr",
+    "Aban",
+    "Azar",
+    "Dey",
+    "Bahman",
+    "Esfand",
+  ],
+  fa: persianMonths,
   "fa-AF": [
     "حمل",
     "ثور",
@@ -24,23 +53,11 @@ export const months = {
     "دلو",
     "حوت",
   ],
-  "fa-IR": [
-    "فروردین",
-    "اردیبهشت",
-    "خرداد",
-    "تیر",
-    "مرداد",
-    "شهریور",
-    "مهر",
-    "آبان",
-    "آذر",
-    "دی",
-    "بهمن",
-    "اسفند",
-  ],
+  "fa-IR": persianMonths,
 };
 export type Locale = keyof typeof months;
-export function digits(value: string | number) {
+export function digits(value: string | number, locale: Locale = "en") {
+  if (locale === "en") return normalize(String(value));
   return String(value).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]!);
 }
 export function normalize(value: string) {
@@ -69,9 +86,10 @@ export function today(timeZone = "Asia/Kabul"): Day {
     Number(parts.find((p) => p.type === type)!.value);
   return toJalaali(part("year"), part("month"), part("day"));
 }
-export function format(day: Day) {
+export function format(day: Day, locale: Locale = "en") {
   return digits(
     `${day.jy}/${String(day.jm).padStart(2, "0")}/${String(day.jd).padStart(2, "0")}`,
+    locale,
   );
 }
 export function parse(value: string): Day | null {

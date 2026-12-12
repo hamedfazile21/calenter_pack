@@ -1,15 +1,24 @@
 import { useState } from "react";
+import type { Locale } from "../src";
 import { Calender } from "../src";
 
 /** Isolated integration fixture, opened by browser tests with ?fixture. */
 export function LibraryFixture() {
   const [value, setValue] = useState<string | null>("1996-05-15");
+  const [locale, setLocale] = useState<Locale | undefined>(undefined);
   const [unstyle, setUnstyle] = useState(false);
   const [disabled, setDisabled] = useState(false);
   const [readOnly, setReadOnly] = useState(false);
   const [view, setView] = useState<"modal" | "dropdown">("dropdown");
   return (
     <main>
+      <label htmlFor="fixture-language">Language</label>
+        <select id="fixture-language" value={locale ?? "en"} onChange={(e) => setLocale(e.target.value as Locale)}>
+          <option value="en">English</option>
+          <option value="fa">Farsi</option>
+          <option value="fa-IR">Iranian Persian</option>
+          <option value="fa-AF">Dari</option>
+        </select>
       <button onClick={() => setUnstyle((v) => !v)}>Toggle unstyle</button>
       <button onClick={() => setDisabled((v) => !v)}>Toggle disabled</button>
       <button onClick={() => setReadOnly((v) => !v)}>Toggle readonly</button>
@@ -28,6 +37,7 @@ export function LibraryFixture() {
       <button>Outside</button>
       <form onSubmit={(e) => e.preventDefault()}>
         <Calender
+          locale={locale}
           value={value}
           onChange={setValue}
           label="Appointment"

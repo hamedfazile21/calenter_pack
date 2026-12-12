@@ -19,6 +19,7 @@ import {
   today,
 } from "./date.js";
 import type { Day, Locale } from "./date.js";
+import { labels } from "./locale.js";
 import { defaultStyles } from "./styles.js";
 
 export type CalenderPart =
@@ -38,6 +39,10 @@ export type CalenderPart =
   | "next"
   | "monthSelect"
   | "yearSelect"
+  | "months"
+  | "years"
+  | "monthOption"
+  | "yearOption"
   | "option"
   | "monthTitle"
   | "weekdays"
@@ -72,6 +77,7 @@ export type CalenderProps = {
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
+  /** Display language and digits. @default "en" */
   locale?: Locale;
   timeZone?: string;
   minDate?: string;
@@ -103,7 +109,7 @@ export type CalenderProps = {
 export function Calender(p: CalenderProps) {
   const {
     view = "dropdown",
-    locale = "fa-AF",
+    locale = "en",
     unstyle = false,
     classNamePrefix = "calender",
     disabled = false,
@@ -112,6 +118,9 @@ export function Calender(p: CalenderProps) {
     clearable = true,
     showToday = true,
   } = p;
+  const text = labels(locale);
+  const rtl = locale !== "en";
+  const previousLocale = useRef(locale);
   const uid = useId();
   const id = p.id ?? uid;
   const [internalValue, setInternalValue] = useState(p.defaultValue ?? null);
@@ -119,7 +128,7 @@ export function Calender(p: CalenderProps) {
   const lastEmitted = useRef<string | null | undefined>(undefined);
   const [draft, setDraft] = useState(() => {
     const d = parseISO(value);
-    return d ? format(d) : "";
+    return d ? format(d, locale) : "";
   });
   const raw = p.inputValue ?? draft;
   const [internalOpen, setInternalOpen] = useState(p.defaultOpen ?? false);
@@ -137,6 +146,8 @@ export function Calender(p: CalenderProps) {
     gregorian(day) < minISO ? min : gregorian(day) > maxISO ? max : day;
   const selected = parse(raw);
   const [month, setMonth] = useState<Day>(() => clamp(selected ?? current));
+  const [picker, setPicker] = useState<"days" | "months" | "years">("days");
+  const [yearPage, setYearPage] = useState(() => Math.floor(month.jy / 12) * 12);
   const root = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const panel = useRef<HTMLDivElement>(null);
@@ -176,6 +187,7 @@ export function Calender(p: CalenderProps) {
     if (next) {
       returnFocus.current = document.activeElement as HTMLElement;
       setMonth(clamp(selected ?? current));
+      setPicker("days");
     }
     setInternalOpen(next);
     p.onOpenChange?.(next);
@@ -195,7 +207,7 @@ export function Calender(p: CalenderProps) {
   }
   function choose(day: Day | null) {
     if (day && blocked(day)) return;
-    setText(day ? format(day) : "");
+    setText(day ? format(day, locale) : "");
     emit(day ? gregorian(day) : null);
     if (closeOnSelect) {
       returnFocus.current = input.current;
@@ -205,26 +217,38 @@ export function Calender(p: CalenderProps) {
   useEffect(() => {
     if (value !== lastEmitted.current) {
       const day = parseISO(value);
-      setDraft(day ? format(day) : "");
+      setDraft(day ? format(day, locale) : "");
     }
     lastEmitted.current = undefined;
   }, [value]);
   useEffect(() => {
+    if (previousLocale.current !== locale) {
+      setDraft((draft) => {
+        const day = parse(draft);
+        return day ? format(day, locale) : draft;
+      });
+      previousLocale.current = locale;
+    }
+  }, [locale]);
+  useEffect(() => {
     const el = dialog.current;
     if (isOpen && view === "modal" && el && !el.open) el.showModal();
     if (!isOpen && el?.open) el.close();
+    if (!isOpen) setPicker("days");
     if (isOpen) {
       const target = view === "modal" ? el : panel.current;
-      target
-        ?.querySelector<HTMLButtonElement>('[data-focus-day="true"]')
-        ?.focus();
+      const focusTarget = picker === "days"
+        ? target?.querySelector<HTMLButtonElement>('[data-focus-day="true"]')
+        : target?.querySelector<HTMLButtonElement>('[data-picker-option][aria-pressed="true"]:not(:disabled)')
+          ?? target?.querySelector<HTMLButtonElement>('[data-picker-option]:not(:disabled)');
+      focusTarget?.focus();
     }
-  }, [isOpen, view]);
+  }, [isOpen, view, picker]);
   useEffect(() => {
     input.current?.setCustomValidity(
-      invalid ? "Enter a valid, available Shamsi date (YYYY/MM/DD)." : "",
+      invalid ? text.invalid : "",
     );
-  }, [invalid]);
+  }, [invalid, text.invalid]);
   useEffect(() => {
     if (!isOpen || view !== "dropdown") return;
     const outside = (event: PointerEvent) => {
@@ -236,8 +260,8 @@ export function Calender(p: CalenderProps) {
   const weekday = (day: Day) => (j2d(day.jy, day.jm, day.jd) + 2) % 7;
   function keyboard(event: KeyboardEvent<HTMLButtonElement>, day: Day) {
     const offsets: Record<string, number> = {
-      ArrowLeft: 1,
-      ArrowRight: -1,
+      ArrowLeft: rtl ? 1 : -1,
+      ArrowRight: rtl ? -1 : 1,
       ArrowDown: 7,
       ArrowUp: -7,
       Home: -weekday(day),
@@ -262,11 +286,40 @@ export function Calender(p: CalenderProps) {
     days.find((d) => !blocked(d));
   const monthIndex = (day: Day) => day.jy * 12 + day.jm - 1;
   function move(delta: number) {
-    const index = monthIndex(month) + delta;
+    if (picker === "years") {
+      setYearPage((year) => year + delta * 12);
+      return;
+    }
+    const index = monthIndex(month) + delta * (picker === "months" ? 12 : 1);
     setMonth(
       clamp({ jy: Math.floor(index / 12), jm: (index % 12) + 1, jd: 1 }),
     );
   }
+  function togglePicker(next: "months" | "years") {
+    if (next === "years") setYearPage(Math.floor(month.jy / 12) * 12);
+    setPicker((previous) => previous === next ? "days" : next);
+  }
+  function pickerKeyboard(event: KeyboardEvent<HTMLButtonElement>) {
+    const offsets: Record<string, number> = {
+      ArrowLeft: rtl ? 1 : -1, ArrowRight: rtl ? -1 : 1,
+      ArrowUp: -3, ArrowDown: 3,
+    };
+    const items = Array.from(event.currentTarget.parentElement!.querySelectorAll<HTMLButtonElement>("[data-picker-option]"));
+    const index = items.indexOf(event.currentTarget);
+    const offset = offsets[event.key];
+    if (offset === undefined && event.key !== "Home" && event.key !== "End") return;
+    event.preventDefault();
+    let next = event.key === "Home" ? 0 : event.key === "End" ? items.length - 1 : index + offset!;
+    const step = event.key === "End" || (offset !== undefined && offset < 0) ? -1 : 1;
+    while (items[next]?.disabled) next += step;
+    items[next]?.focus();
+  }
+  const previousDisabled = picker === "years" ? yearPage <= min.jy
+    : picker === "months" ? month.jy <= min.jy : monthIndex(month) <= monthIndex(min);
+  const nextDisabled = picker === "years" ? yearPage + 11 >= max.jy
+    : picker === "months" ? month.jy >= max.jy : monthIndex(month) >= monthIndex(max);
+  const previousLabel = picker === "years" ? text.previousYears : picker === "months" ? text.previousYear : text.previous;
+  const nextLabel = picker === "years" ? text.nextYears : picker === "months" ? text.nextYear : text.next;
   function trapFocus(event: KeyboardEvent<HTMLDialogElement>) {
     if (event.key !== "Tab") return;
     const elements = Array.from(
@@ -286,83 +339,92 @@ export function Calender(p: CalenderProps) {
   }
   const content = (
     <>
-      <div className={cls("header")}>
-        <h2 id={`${id}-title`} className={cls("title")}>
-          {p.title ?? "انتخاب تاریخ"}
-        </h2>
-        <button
-          type="button"
-          className={cls("close")}
-          aria-label="Close calendar"
-          onClick={() => setOpen(false)}
-        >
-          ×
-        </button>
-      </div>
       <div className={cls("navigation")}>
         <button
           type="button"
           className={cls("previous")}
-          aria-label="Previous month"
-          disabled={monthIndex(month) <= monthIndex(min)}
+          aria-label={previousLabel}
+          disabled={previousDisabled}
           onClick={() => move(-1)}
         >
-          →
+          {rtl ? "→" : "←"}
         </button>
-        <select
+        <button
+          type="button"
           className={cls("monthSelect")}
-          aria-label="Month"
-          value={month.jm}
-          onChange={(e) =>
-            setMonth(clamp({ ...month, jm: Number(e.target.value), jd: 1 }))
-          }
+          aria-label={`${text.month}: ${names[month.jm - 1]}`}
+          aria-pressed={picker === "months"}
+          onClick={() => togglePicker("months")}
         >
-          {names.map((name, i) => (
-            <option
-              className={cls("option")}
-              key={name}
-              value={i + 1}
-              disabled={
-                monthIndex({ ...month, jm: i + 1 }) < monthIndex(min) ||
-                monthIndex({ ...month, jm: i + 1 }) > monthIndex(max)
-              }
-            >
-              {name}
-            </option>
-          ))}
-        </select>
-        <select
+          {names[month.jm - 1]}
+        </button>
+        <button
+          type="button"
           className={cls("yearSelect")}
-          aria-label="Year"
-          value={month.jy}
-          onChange={(e) =>
-            setMonth(clamp({ ...month, jy: Number(e.target.value), jd: 1 }))
-          }
+          aria-label={`${text.year}: ${digits(month.jy, locale)}`}
+          aria-pressed={picker === "years"}
+          onClick={() => togglePicker("years")}
         >
-          {Array.from(
-            { length: max.jy - min.jy + 1 },
-            (_, i) => max.jy - i,
-          ).map((year) => (
-            <option className={cls("option")} key={year} value={year}>
-              {digits(year)}
-            </option>
-          ))}
-        </select>
+          {digits(month.jy, locale)}
+        </button>
         <button
           type="button"
           className={cls("next")}
-          aria-label="Next month"
-          disabled={monthIndex(month) >= monthIndex(max)}
+          aria-label={nextLabel}
+          disabled={nextDisabled}
           onClick={() => move(1)}
         >
-          ←
+          {rtl ? "←" : "→"}
         </button>
       </div>
       <p className={cls("monthTitle")} aria-live="polite">
-        {names[month.jm - 1]} {digits(month.jy)}
+        {picker === "years"
+          ? `${digits(yearPage, locale)} – ${digits(yearPage + 11, locale)}`
+          : picker === "months" ? digits(month.jy, locale)
+          : `${names[month.jm - 1]} ${digits(month.jy, locale)}`}
       </p>
+      {picker === "months" ? (
+        <div className={cls("months")} role="group" aria-label={text.months}>
+          {names.map((name, i) => {
+            const isDisabled = monthIndex({ ...month, jm: i + 1 }) < monthIndex(min)
+              || monthIndex({ ...month, jm: i + 1 }) > monthIndex(max);
+            return (
+              <button type="button" key={name}
+                className={cls("monthOption", { isSelected: month.jm === i + 1, isDisabled })}
+                data-picker-option data-month={i + 1}
+                aria-pressed={month.jm === i + 1} disabled={isDisabled}
+                onKeyDown={pickerKeyboard}
+                onClick={() => {
+                  setMonth(clamp({ ...month, jm: i + 1, jd: 1 }));
+                  setPicker("days");
+                }}
+              >{name}</button>
+            );
+          })}
+        </div>
+      ) : picker === "years" ? (
+        <div className={cls("years")} role="group" aria-label={text.years}>
+          {Array.from({ length: 12 }, (_, i) => yearPage + i).map((year) => {
+            const isDisabled = year < min.jy || year > max.jy;
+            return (
+              <button type="button" key={year}
+                className={cls("yearOption", { isSelected: month.jy === year, isDisabled })}
+                data-picker-option data-year={year}
+                aria-pressed={month.jy === year} disabled={isDisabled}
+                onKeyDown={pickerKeyboard}
+                onClick={() => {
+                  setMonth(clamp({ ...month, jy: year, jd: 1 }));
+                  setPicker("days");
+                }}
+              >{digits(year, locale)}</button>
+            );
+          })}
+        </div>
+      ) : (
+        <>
+
       <div className={cls("weekdays")} aria-hidden="true">
-        {["ش", "ی", "د", "س", "چ", "پ", "ج"].map((d) => (
+        {text.weekdays.map((d) => (
           <span className={cls("weekday")} key={d}>
             {d}
           </span>
@@ -371,7 +433,7 @@ export function Calender(p: CalenderProps) {
       <div
         className={cls("days")}
         role="group"
-        aria-label="Days; use arrow keys to navigate"
+        aria-label={text.days}
       >
         {Array.from({ length: weekday({ ...month, jd: 1 }) }, (_, i) => (
           <span
@@ -399,7 +461,7 @@ export function Calender(p: CalenderProps) {
               data-selected={isSelected}
               data-today={isToday}
               data-focus-day={day.jd === focused?.jd}
-              aria-label={`${digits(day.jd)} ${names[month.jm - 1]} ${digits(month.jy)}`}
+              aria-label={`${digits(day.jd, locale)} ${names[month.jm - 1]} ${digits(month.jy, locale)}`}
               aria-pressed={isSelected}
               aria-current={isToday ? "date" : undefined}
               disabled={isDisabled}
@@ -407,31 +469,20 @@ export function Calender(p: CalenderProps) {
               onKeyDown={(e) => keyboard(e, day)}
               onClick={() => choose(day)}
             >
-              {digits(day.jd)}
+              {digits(day.jd, locale)}
             </button>
           );
         })}
       </div>
-      <div className={cls("footer")}>
-        {showToday && (
-          <button
-            type="button"
-            className={cls("today")}
-            disabled={blocked(current)}
-            onClick={() => choose(current)}
-          >
-            امروز · Today
-          </button>
-        )}
-        <span className={cls("hint")}>↑ ↓ ← → · Enter · Esc</span>
-      </div>
+        </>
+      )}
     </>
   );
   return (
     <div
       ref={root}
       className={cls("root")}
-      dir="rtl"
+      dir={rtl ? "rtl" : "ltr"}
       lang={locale}
       onKeyDown={(e) => {
         if (isOpen && e.key === "Escape") {
@@ -463,13 +514,13 @@ export function Calender(p: CalenderProps) {
           type="text"
           dir="ltr"
           autoComplete={p.inputProps?.autoComplete ?? "off"}
-          placeholder={p.placeholder ?? "سال / ماه / روز"}
+          placeholder={p.placeholder ?? text.placeholder}
           value={raw}
           disabled={disabled}
           readOnly={readOnly}
           required={p.required}
           aria-label={
-            p.inputProps?.["aria-label"] ?? (p.label ? undefined : "Date")
+            p.inputProps?.["aria-label"] ?? (p.label ? undefined : text.date)
           }
           aria-invalid={p.inputProps?.["aria-invalid"] ?? invalid}
           aria-haspopup="dialog"
@@ -514,7 +565,7 @@ export function Calender(p: CalenderProps) {
           <button
             type="button"
             className={cls("clear")}
-            aria-label="Clear date"
+            aria-label={text.clear}
             disabled={disabled || readOnly}
             onClick={() => choose(null)}
           >
@@ -524,7 +575,7 @@ export function Calender(p: CalenderProps) {
         <button
           type="button"
           className={cls("trigger")}
-          aria-label="باز کردن تقویم / Open calendar"
+          aria-label={text.open}
           aria-haspopup="dialog"
           aria-expanded={isOpen}
           aria-controls={isOpen ? `${id}-panel` : undefined}
@@ -553,7 +604,7 @@ export function Calender(p: CalenderProps) {
           id={`${id}-panel`}
           className={cls("panel")}
           data-view="modal"
-          aria-labelledby={`${id}-title`}
+          aria-label={p.title ?? text.title}
           onCancel={(e) => {
             e.preventDefault();
             setOpen(false);
@@ -581,7 +632,7 @@ export function Calender(p: CalenderProps) {
             className={cls("panel")}
             data-view="dropdown"
             role="dialog"
-            aria-labelledby={`${id}-title`}
+            aria-label={p.title ?? text.title}
             onBlur={(e) => {
               if (e.relatedTarget && !root.current?.contains(e.relatedTarget))
                 setOpen(false, false);

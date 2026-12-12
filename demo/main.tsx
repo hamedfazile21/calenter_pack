@@ -4,18 +4,18 @@ import { createRoot } from "react-dom/client";
 import {
   MIN_YEAR,
   today,
-  format,
   parse,
   gregorian,
   fromGregorian,
 } from "./date";
-import type { Locale } from "./date";
+import type { Locale } from "../src";
+import { format as formatLocalized } from "../src/date";
 import "./style.css";
 import { Calender } from "../src/index";
 import { LibraryFixture } from "./library-fixture";
 
 function App() {
-  const [locale, setLocale] = useState<Locale>("fa-AF");
+  const [locale, setLocale] = useState<Locale>("en");
   const [raw, setRaw] = useState("");
   const [saved, setSaved] = useState<string | null>(null);
   const [saveCount, setSaveCount] = useState(0);
@@ -42,7 +42,7 @@ function App() {
     setMessage("به صورت آزمایشی ذخیره شد.");
   }
   function sample() {
-    setRaw(format(fromGregorian("1996-05-15")));
+    setRaw(formatLocalized(fromGregorian("1996-05-15"), locale));
     setSaved("1996-05-15");
     setError(false);
     setMessage("نمونهٔ ساختگی بارگذاری شد.");
@@ -64,13 +64,13 @@ function App() {
           <em>A simple beginning.</em>
         </h1>
         <p>
-          Try a Solar Hijri birth date in Dari or Persian.
+          Try a Solar Hijri birth date in English, Dari or Farsi.
           <br />
-          One field, two languages, the same day.
+          One field, three language options, the same day.
         </p>
       </section>
       <div className="workspace">
-        <section className="form-card" dir="rtl" lang={locale}>
+        <section className="form-card" dir={locale === "en" ? "ltr" : "rtl"} lang={locale}>
           <div className="card-heading">
             <div>
               <span className="eyebrow">فرم آزمایشی</span>
@@ -85,14 +85,18 @@ function App() {
               زبان نمایش <span lang="en">/ Display language</span>
             </legend>
             <div className="segmented">
-              {(["fa-AF", "fa-IR"] as const).map((l) => (
+              {(["en", "fa-AF", "fa-IR"] as const).map((l) => (
                 <button
                   key={l}
                   type="button"
                   aria-pressed={locale === l}
-                  onClick={() => setLocale(l)}
+                  onClick={() => {
+                    setLocale(l);
+                    const day = parse(raw);
+                    if (day) setRaw(formatLocalized(day, l));
+                  }}
                 >
-                  {l === "fa-AF" ? "دری · افغانستان" : "فارسی · ایران"}
+                  {l === "en" ? "English" : l === "fa-AF" ? "دری · افغانستان" : "فارسی · ایران"}
                   <small>{l}</small>
                 </button>
               ))}
@@ -130,8 +134,8 @@ function App() {
               locale={locale}
               view={calendarView}
               maxDate={gregorian(current)}
-              title="انتخاب تاریخ تولد"
-              placeholder="۱۳۷۵/۰۲/۲۶"
+              title={locale === "en" ? "Select date of birth" : "انتخاب تاریخ تولد"}
+              placeholder={locale === "en" ? "1375/02/26" : "۱۳۷۵/۰۲/۲۶"}
               inputProps={{
                 "aria-labelledby": "dob-label",
                 "aria-invalid": error,
@@ -206,8 +210,8 @@ function App() {
           <div className="note-line" />
           <span className="note-label">BUILT FOR A QUICK TRY</span>
           <ul>
-            <li>Saturday-first, right-to-left calendar</li>
-            <li>Dari & Iranian month names</li>
+            <li>Saturday-first calendar with language-aware direction</li>
+            <li>English, Dari & Farsi labels</li>
             <li>Date-only Gregorian storage</li>
           </ul>
           <p className="quiet">
@@ -241,7 +245,7 @@ function App() {
           <a href="https://github.com/jalaali/jalaali-js">
             jalaali-js Borkowski algorithm
           </a>{" "}
-          for both locales. The language switch changes labels only. Supported
+          for all locales. The language switch changes labels only. Supported
           birth dates: Shamsi {MIN_YEAR} through today in Kabul.
         </p>
         <p>

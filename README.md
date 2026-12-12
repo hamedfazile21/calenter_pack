@@ -1,6 +1,6 @@
 # Calender
 
-A React + TypeScript Solar Hijri date picker with Dari (`fa-AF`) and Persian (`fa-IR`) month names, polished default styles, dropdown and modal views, and per-part customization. React 18 or 19 is required.
+A React + TypeScript Solar Hijri date picker with English (default), Farsi (`fa` / `fa-IR`), and Dari (`fa-AF`) support, polished default styles, dropdown and modal views, and per-part customization. React 18 or 19 is required.
 
 ```tsx
 import { useState } from 'react';
@@ -15,7 +15,7 @@ export function App() {
       label="Date of birth"
       name="dateOfBirth"
       view="dropdown" // or "modal"
-      locale="fa-AF"
+      locale="en" // or "fa", "fa-IR", "fa-AF"
       clearable
       maxDate="2026-12-12"
     />
@@ -36,7 +36,7 @@ Use `value` + `onChange` for a controlled date or `defaultValue` for an uncontro
 | Prop | Default / behavior |
 | --- | --- |
 | `view` | `'dropdown'`; also `'modal'`. Clicking the input or calendar button opens it. |
-| `locale` | `'fa-AF'`; also `'fa-IR'`. Changes labels, not conversion rules. |
+| `locale` | `'en'`; also `'fa'`, `'fa-IR'`, and `'fa-AF'`. Localizes labels, digits, and layout direction; conversion rules stay the same. |
 | `timeZone` | `'Asia/Kabul'`; determines today. |
 | `value`, `defaultValue`, `onChange` | Controlled/uncontrolled ISO date or `null`. |
 | `inputValue`, `onInputChange`, `onInvalid` | Draft-text control and invalid-edit notification. |
@@ -51,6 +51,10 @@ Use `value` + `onChange` for a controlled date or `defaultValue` for an uncontro
 | `unstyle` | `false`; removes library CSS and all generated classes. Caller classes remain. |
 | `className`, `classNames`, `classNamePrefix` | Root class, per-part classes/callbacks, and additional prefixed hooks. |
 
+English uses Latin digits and left-to-right layout. Farsi and Dari use Persian digits and right-to-left layout. The calendar remains Solar Hijri in every language. Custom `label`, `title`, and `placeholder` text is supplied by the caller. When controlling `inputValue`, the caller owns the displayed text, including reformatting it on language changes.
+
+Click the month or year heading to replace the day grid with a month grid or a page of 12 years. The arrows browse years in month view and pages in year view. Choosing a month/year returns to the days without committing a date. The `monthSelect` and `yearSelect` styling hooks now refer to heading buttons. Grid choices respect `minDate` and `maxDate`; `isDateDisabled` continues to apply to individual days.
+
 ## CSS and Tailwind
 
 Each visual part has a stable `calender__PART` class. `classNames` accepts strings or callbacks with `{ isOpen, isDisabled, isSelected, isToday, date }`. Day callbacks receive their own date and state. The root also accepts `className`. `classNamePrefix="booking"` adds `booking__PART` hooks alongside the standard hooks.
@@ -61,6 +65,7 @@ Available parts:
 root label control input trigger icon clear panel header title close
 navigation previous next monthSelect yearSelect option monthTitle
 weekdays weekday days emptyDay day footer today hint
+months years monthOption yearOption
 ```
 
 Days expose `data-date`, `data-selected`, and `data-today`; panels expose `data-view`. Defaults use the low-specificity `calender` CSS layer and the accent variable `--calender-accent`.
@@ -100,7 +105,7 @@ For complete control, `unstyle` removes default layout as well as decoration, in
 />
 ```
 
-This example styles the dropdown. For an unstyled modal, give `panel` centered dialog styles instead. Native browser styles still apply when unstyled. Modal mode uses native `<dialog>` for focus containment; dropdown mode stays in normal document flow, is positioned below the input, and can be clipped by an ancestor with `overflow: hidden`. Escape closes either view; outside click closes the dropdown. Arrow keys move through dates (RTL left/right), Home/End move within the week, and Enter selects.
+This example styles the dropdown. For an unstyled modal, give `panel` centered dialog styles instead. Native browser styles still apply when unstyled. Modal mode uses native `<dialog>` for focus containment; dropdown mode stays in normal document flow, is positioned below the input, and can be clipped by an ancestor with `overflow: hidden`. Escape closes either view; outside click closes the dropdown. Arrow keys move through dates following the locale’s layout direction, Home/End move within the week, and Enter selects.
 
 ## Development
 
@@ -118,4 +123,4 @@ The demo at http://localhost:5173 uses the actual library and includes modal/dro
 
 ## Conversion scope
 
-Both locales use jalaali-js's Borkowski algorithm. Supported input years are Shamsi 1200–3177. Historical Afghan accuracy has not been independently verified: the reported March 20 versus March 21, 1992 discrepancy for 1 Hamal 1371 remains open; this implementation returns March 21. A language switch does not imply a different historical calendar rule.
+All locales use jalaali-js's Borkowski algorithm. Supported input years are Shamsi 1200–3177. Historical Afghan accuracy has not been independently verified: the reported March 20 versus March 21, 1992 discrepancy for 1 Hamal 1371 remains open; this implementation returns March 21. A language switch does not imply a different historical calendar rule.

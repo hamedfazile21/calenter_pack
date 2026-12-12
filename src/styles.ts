@@ -15,7 +15,12 @@ export const defaultStyles = `@layer calender {
 :where(.calender__header) {display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
 :where(.calender__title) {margin:0;font-size:17px;font-weight:600}
 :where(.calender__navigation) {display:flex;align-items:center;gap:8px}
-:where(.calender__monthSelect,.calender__yearSelect) {font:inherit;min-width:0;flex:1;border:1px solid #e2e9e4;border-radius:8px;background:#f7faf8;color:inherit;padding:9px 5px;cursor:pointer}
+:where(.calender__monthSelect,.calender__yearSelect) {font:inherit;min-width:0;flex:1;border:0;border-radius:8px;background:transparent;color:inherit;padding:9px 5px;cursor:pointer}
+:where(.calender__months,.calender__years) {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;min-height:240px}
+:where(.calender__monthOption,.calender__yearOption) {font:inherit;min-width:0;min-height:48px;padding:8px 4px;border:0;border-radius:10px;background:transparent;color:inherit;cursor:pointer;overflow-wrap:anywhere}
+:where(.calender__monthOption:hover,.calender__yearOption:hover,.calender__monthSelect:hover,.calender__yearSelect:hover) {background:#edf4ef}
+:where(.calender__monthOption[aria-pressed="true"],.calender__yearOption[aria-pressed="true"]) {background:var(--calender-accent,#27624b);color:white}
+:where(.calender__monthSelect[aria-pressed="true"],.calender__yearSelect[aria-pressed="true"]) {color:var(--calender-accent,#27624b);background:#edf4ef}
 :where(.calender__monthTitle) {text-align:center;font-weight:600;margin:22px 0 14px}
 :where(.calender__weekdays,.calender__days) {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
 :where(.calender__weekday) {text-align:center;font-size:11px;color:#76867e;padding:8px 0}
