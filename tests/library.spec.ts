@@ -104,17 +104,17 @@ test("English is the default and locale changes preserve the date with matching 
   await input.click();
   await expect(page.getByRole("dialog", { name: "Select date", exact: true })).toBeVisible();
   await expect(root.locator(".calender__weekday").first()).toHaveText("Sat");
-  await expect(root.locator(".calender__monthTitle")).toHaveText("Ordibehesht 1375");
+  await expect(root.locator(".calender__monthTitle")).toHaveText("Sawr 1375");
   await page.keyboard.press("ArrowRight");
   await expect(root.locator('[data-date="1996-05-16"]')).toBeFocused();
   await page.keyboard.press("Escape");
-  for (const locale of ["fa", "fa-IR", "fa-AF"]) {
+  for (const locale of ["fa", "fa-AF"]) {
     await page.getByLabel("Language", { exact: true }).selectOption(locale);
     await expect(root).toHaveAttribute("dir", "rtl");
     await expect(input).toHaveValue("۱۳۷۵/۰۲/۲۶");
     await root.getByRole("button", { name: "باز کردن تقویم", exact: true }).click();
     await expect(page.getByRole("dialog", { name: "انتخاب تاریخ", exact: true })).toBeVisible();
-    await expect(root.locator(".calender__monthTitle")).toHaveText(locale === "fa-AF" ? "ثور ۱۳۷۵" : "اردیبهشت ۱۳۷۵");
+    await expect(root.locator(".calender__monthTitle")).toHaveText("ثور ۱۳۷۵");
     await expect(root.getByRole("button", { name: "سال: ۱۳۷۵", exact: true })).toBeVisible();
     await page.keyboard.press("ArrowLeft");
     await expect(root.locator('[data-date="1996-05-16"]')).toBeFocused();
@@ -133,7 +133,7 @@ test("month and year grids replace days, respect bounds, and preserve the select
   const input = page.getByLabel("Appointment", { exact: true });
   const root = page.locator(".custom-root");
   await input.click();
-  await root.getByRole("button", { name: "Month: Ordibehesht", exact: true }).click();
+  await root.getByRole("button", { name: "Month: Sawr", exact: true }).click();
   await expect(root.locator(".calender__days")).toHaveCount(0);
   await expect(root.locator(".calender__weekdays")).toHaveCount(0);
   await expect(root.locator("[data-month]")).toHaveCount(12);
@@ -173,14 +173,14 @@ test("year paging and grid keyboard navigation work in English and Farsi", async
       await page.keyboard.press("ArrowRight");
       await expect(root.locator('[data-month="3"]')).toBeFocused();
       await page.keyboard.press("Enter");
-      await expect(root.locator(".calender__monthTitle")).toHaveText("Khordad 1363");
+      await expect(root.locator(".calender__monthTitle")).toHaveText("Jawza 1363");
       await expect(root.locator("input[type=text]")).toHaveValue("1375/02/26");
     } else {
       await expect(root.getByRole("group", { name: "انتخاب سال", exact: true })).toBeVisible();
       await expect(root.locator('[data-year="1375"]')).toHaveText("۱۳۷۵");
       await root.locator('[data-year="1375"]').click();
       await root.locator(".calender__monthSelect").click();
-      await expect(root.getByRole("button", { name: "اردیبهشت", exact: true })).toBeFocused();
+      await expect(root.getByRole("button", { name: "ثور", exact: true })).toBeFocused();
     }
     await page.keyboard.press("Escape");
   }

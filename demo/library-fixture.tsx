@@ -16,7 +16,6 @@ export function LibraryFixture() {
         <select id="fixture-language" value={locale ?? "en"} onChange={(e) => setLocale(e.target.value as Locale)}>
           <option value="en">English</option>
           <option value="fa">Farsi</option>
-          <option value="fa-IR">Iranian Persian</option>
           <option value="fa-AF">Dari</option>
         </select>
       <button onClick={() => setUnstyle((v) => !v)}>Toggle unstyle</button>

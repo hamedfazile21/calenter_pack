@@ -9,51 +9,17 @@ import {
 export { jalaaliMonthLength, j2d, d2j };
 export type Day = { jy: number; jm: number; jd: number };
 export const MIN_YEAR = 1200;
-const persianMonths = [
-  "فروردین",
-  "اردیبهشت",
-  "خرداد",
-  "تیر",
-  "مرداد",
-  "شهریور",
-  "مهر",
-  "آبان",
-  "آذر",
-  "دی",
-  "بهمن",
-  "اسفند",
+const afghanMonths = [
+  "حمل", "ثور", "جوزا", "سرطان", "اسد", "سنبله",
+  "میزان", "عقرب", "قوس", "جدی", "دلو", "حوت",
 ];
 export const months = {
   en: [
-    "Farvardin",
-    "Ordibehesht",
-    "Khordad",
-    "Tir",
-    "Mordad",
-    "Shahrivar",
-    "Mehr",
-    "Aban",
-    "Azar",
-    "Dey",
-    "Bahman",
-    "Esfand",
+    "Hamal", "Sawr", "Jawza", "Saratan", "Asad", "Sunbula",
+    "Mizan", "Aqrab", "Qaws", "Jadi", "Dalw", "Hut",
   ],
-  fa: persianMonths,
-  "fa-AF": [
-    "حمل",
-    "ثور",
-    "جوزا",
-    "سرطان",
-    "اسد",
-    "سنبله",
-    "میزان",
-    "عقرب",
-    "قوس",
-    "جدی",
-    "دلو",
-    "حوت",
-  ],
-  "fa-IR": persianMonths,
+  fa: afghanMonths,
+  "fa-AF": afghanMonths,
 };
 export type Locale = keyof typeof months;
 export function digits(value: string | number, locale: Locale = "en") {

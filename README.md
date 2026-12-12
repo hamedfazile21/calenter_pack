@@ -1,6 +1,6 @@
 # Calender
 
-A React + TypeScript Solar Hijri date picker with English (default), Farsi (`fa` / `fa-IR`), and Dari (`fa-AF`) support, polished default styles, dropdown and modal views, and per-part customization. React 18 or 19 is required.
+A React + TypeScript Solar Hijri date picker with English (default), Dari/Farsi (`fa` or `fa-AF`) support with Afghan month names, polished default styles, dropdown and modal views, and per-part customization. React 18 or 19 is required.
 
 ```tsx
 import { useState } from 'react';
@@ -15,7 +15,7 @@ export function App() {
       label="Date of birth"
       name="dateOfBirth"
       view="dropdown" // or "modal"
-      locale="en" // or "fa", "fa-IR", "fa-AF"
+      locale="en" // or "fa", "fa-AF"
       clearable
       maxDate="2026-12-12"
     />
@@ -36,7 +36,7 @@ Use `value` + `onChange` for a controlled date or `defaultValue` for an uncontro
 | Prop | Default / behavior |
 | --- | --- |
 | `view` | `'dropdown'`; also `'modal'`. Clicking the input or calendar button opens it. |
-| `locale` | `'en'`; also `'fa'`, `'fa-IR'`, and `'fa-AF'`. Localizes labels, digits, and layout direction; conversion rules stay the same. |
+| `locale` | `'en'`; also `'fa'` and `'fa-AF'`. Localizes labels, digits, and layout direction; conversion rules stay the same. |
 | `timeZone` | `'Asia/Kabul'`; determines today. |
 | `value`, `defaultValue`, `onChange` | Controlled/uncontrolled ISO date or `null`. |
 | `inputValue`, `onInputChange`, `onInvalid` | Draft-text control and invalid-edit notification. |

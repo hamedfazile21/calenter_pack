@@ -9,37 +9,8 @@ import {
 export { jalaaliMonthLength, j2d, d2j };
 export type Day = { jy: number; jm: number; jd: number };
 export const MIN_YEAR = 1200;
-export const months = {
-  "fa-AF": [
-    "حمل",
-    "ثور",
-    "جوزا",
-    "سرطان",
-    "اسد",
-    "سنبله",
-    "میزان",
-    "عقرب",
-    "قوس",
-    "جدی",
-    "دلو",
-    "حوت",
-  ],
-  "fa-IR": [
-    "فروردین",
-    "اردیبهشت",
-    "خرداد",
-    "تیر",
-    "مرداد",
-    "شهریور",
-    "مهر",
-    "آبان",
-    "آذر",
-    "دی",
-    "بهمن",
-    "اسفند",
-  ],
-};
-export type Locale = keyof typeof months;
+export { months } from "../src/date";
+export type { Locale } from "../src/date";
 export function digits(value: string | number) {
   return String(value).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]!);
 }

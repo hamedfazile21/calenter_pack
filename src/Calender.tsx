@@ -20,6 +20,7 @@ import {
 } from "./date.js";
 import type { Day, Locale } from "./date.js";
 import { labels } from "./locale.js";
+import { CalendarNavigation } from "./components/CalendarNavigation.js";
 import { defaultStyles } from "./styles.js";
 
 export type CalenderPart =
@@ -147,7 +148,9 @@ export function Calender(p: CalenderProps) {
   const selected = parse(raw);
   const [month, setMonth] = useState<Day>(() => clamp(selected ?? current));
   const [picker, setPicker] = useState<"days" | "months" | "years">("days");
-  const [yearPage, setYearPage] = useState(() => Math.floor(month.jy / 12) * 12);
+  const [yearPage, setYearPage] = useState(
+    () => Math.floor(month.jy / 12) * 12,
+  );
   const root = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const panel = useRef<HTMLDivElement>(null);
@@ -237,17 +240,20 @@ export function Calender(p: CalenderProps) {
     if (!isOpen) setPicker("days");
     if (isOpen) {
       const target = view === "modal" ? el : panel.current;
-      const focusTarget = picker === "days"
-        ? target?.querySelector<HTMLButtonElement>('[data-focus-day="true"]')
-        : target?.querySelector<HTMLButtonElement>('[data-picker-option][aria-pressed="true"]:not(:disabled)')
-          ?? target?.querySelector<HTMLButtonElement>('[data-picker-option]:not(:disabled)');
+      const focusTarget =
+        picker === "days"
+          ? target?.querySelector<HTMLButtonElement>('[data-focus-day="true"]')
+          : (target?.querySelector<HTMLButtonElement>(
+              '[data-picker-option][aria-pressed="true"]:not(:disabled)',
+            ) ??
+            target?.querySelector<HTMLButtonElement>(
+              "[data-picker-option]:not(:disabled)",
+            ));
       focusTarget?.focus();
     }
   }, [isOpen, view, picker]);
   useEffect(() => {
-    input.current?.setCustomValidity(
-      invalid ? text.invalid : "",
-    );
+    input.current?.setCustomValidity(invalid ? text.invalid : "");
   }, [invalid, text.invalid]);
   useEffect(() => {
     if (!isOpen || view !== "dropdown") return;
@@ -297,29 +303,60 @@ export function Calender(p: CalenderProps) {
   }
   function togglePicker(next: "months" | "years") {
     if (next === "years") setYearPage(Math.floor(month.jy / 12) * 12);
-    setPicker((previous) => previous === next ? "days" : next);
+    setPicker((previous) => (previous === next ? "days" : next));
   }
   function pickerKeyboard(event: KeyboardEvent<HTMLButtonElement>) {
     const offsets: Record<string, number> = {
-      ArrowLeft: rtl ? 1 : -1, ArrowRight: rtl ? -1 : 1,
-      ArrowUp: -3, ArrowDown: 3,
+      ArrowLeft: rtl ? 1 : -1,
+      ArrowRight: rtl ? -1 : 1,
+      ArrowUp: -3,
+      ArrowDown: 3,
     };
-    const items = Array.from(event.currentTarget.parentElement!.querySelectorAll<HTMLButtonElement>("[data-picker-option]"));
+    const items = Array.from(
+      event.currentTarget.parentElement!.querySelectorAll<HTMLButtonElement>(
+        "[data-picker-option]",
+      ),
+    );
     const index = items.indexOf(event.currentTarget);
     const offset = offsets[event.key];
-    if (offset === undefined && event.key !== "Home" && event.key !== "End") return;
+    if (offset === undefined && event.key !== "Home" && event.key !== "End")
+      return;
     event.preventDefault();
-    let next = event.key === "Home" ? 0 : event.key === "End" ? items.length - 1 : index + offset!;
-    const step = event.key === "End" || (offset !== undefined && offset < 0) ? -1 : 1;
+    let next =
+      event.key === "Home"
+        ? 0
+        : event.key === "End"
+          ? items.length - 1
+          : index + offset!;
+    const step =
+      event.key === "End" || (offset !== undefined && offset < 0) ? -1 : 1;
     while (items[next]?.disabled) next += step;
     items[next]?.focus();
   }
-  const previousDisabled = picker === "years" ? yearPage <= min.jy
-    : picker === "months" ? month.jy <= min.jy : monthIndex(month) <= monthIndex(min);
-  const nextDisabled = picker === "years" ? yearPage + 11 >= max.jy
-    : picker === "months" ? month.jy >= max.jy : monthIndex(month) >= monthIndex(max);
-  const previousLabel = picker === "years" ? text.previousYears : picker === "months" ? text.previousYear : text.previous;
-  const nextLabel = picker === "years" ? text.nextYears : picker === "months" ? text.nextYear : text.next;
+  const previousDisabled =
+    picker === "years"
+      ? yearPage <= min.jy
+      : picker === "months"
+        ? month.jy <= min.jy
+        : monthIndex(month) <= monthIndex(min);
+  const nextDisabled =
+    picker === "years"
+      ? yearPage + 11 >= max.jy
+      : picker === "months"
+        ? month.jy >= max.jy
+        : monthIndex(month) >= monthIndex(max);
+  const previousLabel =
+    picker === "years"
+      ? text.previousYears
+      : picker === "months"
+        ? text.previousYear
+        : text.previous;
+  const nextLabel =
+    picker === "years"
+      ? text.nextYears
+      : picker === "months"
+        ? text.nextYear
+        : text.next;
   function trapFocus(event: KeyboardEvent<HTMLDialogElement>) {
     if (event.key !== "Tab") return;
     const elements = Array.from(
@@ -339,66 +376,46 @@ export function Calender(p: CalenderProps) {
   }
   const content = (
     <>
-      <div className={cls("navigation")}>
-        <button
-          type="button"
-          className={cls("previous")}
-          aria-label={previousLabel}
-          disabled={previousDisabled}
-          onClick={() => move(-1)}
-        >
-          {rtl ? "→" : "←"}
-        </button>
-        <button
-          type="button"
-          className={cls("monthSelect")}
-          aria-label={`${text.month}: ${names[month.jm - 1]}`}
-          aria-pressed={picker === "months"}
-          onClick={() => togglePicker("months")}
-        >
-          {names[month.jm - 1]}
-        </button>
-        <button
-          type="button"
-          className={cls("yearSelect")}
-          aria-label={`${text.year}: ${digits(month.jy, locale)}`}
-          aria-pressed={picker === "years"}
-          onClick={() => togglePicker("years")}
-        >
-          {digits(month.jy, locale)}
-        </button>
-        <button
-          type="button"
-          className={cls("next")}
-          aria-label={nextLabel}
-          disabled={nextDisabled}
-          onClick={() => move(1)}
-        >
-          {rtl ? "←" : "→"}
-        </button>
-      </div>
-      <p className={cls("monthTitle")} aria-live="polite">
-        {picker === "years"
-          ? `${digits(yearPage, locale)} – ${digits(yearPage + 11, locale)}`
-          : picker === "months" ? digits(month.jy, locale)
-          : `${names[month.jm - 1]} ${digits(month.jy, locale)}`}
-      </p>
+      <CalendarNavigation
+        cls={cls}
+        rtl={rtl}
+        monthName={names[month.jm - 1]!}
+        year={digits(month.jy, locale)}
+        picker={picker}
+        text={text}
+        previousLabel={previousLabel}
+        nextLabel={nextLabel}
+        previousDisabled={previousDisabled}
+        nextDisabled={nextDisabled}
+        move={move}
+        togglePicker={togglePicker}
+      />
       {picker === "months" ? (
         <div className={cls("months")} role="group" aria-label={text.months}>
           {names.map((name, i) => {
-            const isDisabled = monthIndex({ ...month, jm: i + 1 }) < monthIndex(min)
-              || monthIndex({ ...month, jm: i + 1 }) > monthIndex(max);
+            const isDisabled =
+              monthIndex({ ...month, jm: i + 1 }) < monthIndex(min) ||
+              monthIndex({ ...month, jm: i + 1 }) > monthIndex(max);
             return (
-              <button type="button" key={name}
-                className={cls("monthOption", { isSelected: month.jm === i + 1, isDisabled })}
-                data-picker-option data-month={i + 1}
-                aria-pressed={month.jm === i + 1} disabled={isDisabled}
+              <button
+                type="button"
+                key={name}
+                className={cls("monthOption", {
+                  isSelected: month.jm === i + 1,
+                  isDisabled,
+                })}
+                data-picker-option
+                data-month={i + 1}
+                aria-pressed={month.jm === i + 1}
+                disabled={isDisabled}
                 onKeyDown={pickerKeyboard}
                 onClick={() => {
                   setMonth(clamp({ ...month, jm: i + 1, jd: 1 }));
                   setPicker("days");
                 }}
-              >{name}</button>
+              >
+                {name}
+              </button>
             );
           })}
         </div>
@@ -407,73 +424,77 @@ export function Calender(p: CalenderProps) {
           {Array.from({ length: 12 }, (_, i) => yearPage + i).map((year) => {
             const isDisabled = year < min.jy || year > max.jy;
             return (
-              <button type="button" key={year}
-                className={cls("yearOption", { isSelected: month.jy === year, isDisabled })}
-                data-picker-option data-year={year}
-                aria-pressed={month.jy === year} disabled={isDisabled}
+              <button
+                type="button"
+                key={year}
+                className={cls("yearOption", {
+                  isSelected: month.jy === year,
+                  isDisabled,
+                })}
+                data-picker-option
+                data-year={year}
+                aria-pressed={month.jy === year}
+                disabled={isDisabled}
                 onKeyDown={pickerKeyboard}
                 onClick={() => {
                   setMonth(clamp({ ...month, jy: year, jd: 1 }));
                   setPicker("days");
                 }}
-              >{digits(year, locale)}</button>
+              >
+                {digits(year, locale)}
+              </button>
             );
           })}
         </div>
       ) : (
         <>
-
-      <div className={cls("weekdays")} aria-hidden="true">
-        {text.weekdays.map((d) => (
-          <span className={cls("weekday")} key={d}>
-            {d}
-          </span>
-        ))}
-      </div>
-      <div
-        className={cls("days")}
-        role="group"
-        aria-label={text.days}
-      >
-        {Array.from({ length: weekday({ ...month, jd: 1 }) }, (_, i) => (
-          <span
-            className={cls("emptyDay")}
-            key={`empty-${i}`}
-            aria-hidden="true"
-          />
-        ))}
-        {days.map((day) => {
-          const iso = gregorian(day),
-            isSelected = !!selected && gregorian(selected) === iso,
-            isToday = iso === gregorian(current),
-            isDisabled = blocked(day);
-          return (
-            <button
-              type="button"
-              key={iso}
-              className={cls("day", {
-                date: iso,
-                isSelected,
-                isToday,
-                isDisabled,
-              })}
-              data-date={iso}
-              data-selected={isSelected}
-              data-today={isToday}
-              data-focus-day={day.jd === focused?.jd}
-              aria-label={`${digits(day.jd, locale)} ${names[month.jm - 1]} ${digits(month.jy, locale)}`}
-              aria-pressed={isSelected}
-              aria-current={isToday ? "date" : undefined}
-              disabled={isDisabled}
-              tabIndex={day.jd === focused?.jd ? 0 : -1}
-              onKeyDown={(e) => keyboard(e, day)}
-              onClick={() => choose(day)}
-            >
-              {digits(day.jd, locale)}
-            </button>
-          );
-        })}
-      </div>
+          <div className={cls("weekdays")} aria-hidden="true">
+            {text.weekdays.map((d) => (
+              <span className={cls("weekday")} key={d}>
+                {d}
+              </span>
+            ))}
+          </div>
+          <div className={cls("days")} role="group" aria-label={text.days}>
+            {Array.from({ length: weekday({ ...month, jd: 1 }) }, (_, i) => (
+              <span
+                className={cls("emptyDay")}
+                key={`empty-${i}`}
+                aria-hidden="true"
+              />
+            ))}
+            {days.map((day) => {
+              const iso = gregorian(day),
+                isSelected = !!selected && gregorian(selected) === iso,
+                isToday = iso === gregorian(current),
+                isDisabled = blocked(day);
+              return (
+                <button
+                  type="button"
+                  key={iso}
+                  className={cls("day", {
+                    date: iso,
+                    isSelected,
+                    isToday,
+                    isDisabled,
+                  })}
+                  data-date={iso}
+                  data-selected={isSelected}
+                  data-today={isToday}
+                  data-focus-day={day.jd === focused?.jd}
+                  aria-label={`${digits(day.jd, locale)} ${names[month.jm - 1]} ${digits(month.jy, locale)}`}
+                  aria-pressed={isSelected}
+                  aria-current={isToday ? "date" : undefined}
+                  disabled={isDisabled}
+                  tabIndex={day.jd === focused?.jd ? 0 : -1}
+                  onKeyDown={(e) => keyboard(e, day)}
+                  onClick={() => choose(day)}
+                >
+                  {digits(day.jd, locale)}
+                </button>
+              );
+            })}
+          </div>
         </>
       )}
     </>

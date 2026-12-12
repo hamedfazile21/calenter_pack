@@ -26,7 +26,6 @@ function App() {
   );
   const input = useRef<HTMLInputElement>(null);
   const current = today();
-  const isAf = locale === "fa-AF";
   function save(event: FormEvent) {
     event.preventDefault();
     const value = parse(raw);
@@ -64,9 +63,9 @@ function App() {
           <em>A simple beginning.</em>
         </h1>
         <p>
-          Try a Solar Hijri birth date in English, Dari or Farsi.
+          Try a Solar Hijri birth date in English or Dari/Farsi.
           <br />
-          One field, three language options, the same day.
+          One field, two language options, the same day.
         </p>
       </section>
       <div className="workspace">
@@ -74,7 +73,7 @@ function App() {
           <div className="card-heading">
             <div>
               <span className="eyebrow">فرم آزمایشی</span>
-              <h2>{isAf ? "مشخصات کارمند" : "اطلاعات کارمند"}</h2>
+              <h2>{locale === "en" ? "Employee details" : "مشخصات کارمند"}</h2>
             </div>
             <span className="avatar" aria-hidden="true">
               م
@@ -85,7 +84,7 @@ function App() {
               زبان نمایش <span lang="en">/ Display language</span>
             </legend>
             <div className="segmented">
-              {(["en", "fa-AF", "fa-IR"] as const).map((l) => (
+              {(["en", "fa-AF"] as const).map((l) => (
                 <button
                   key={l}
                   type="button"
@@ -96,7 +95,7 @@ function App() {
                     if (day) setRaw(formatLocalized(day, l));
                   }}
                 >
-                  {l === "en" ? "English" : l === "fa-AF" ? "دری · افغانستان" : "فارسی · ایران"}
+                  {l === "en" ? "English" : "دری · افغانستان"}
                   <small>{l}</small>
                 </button>
               ))}
@@ -134,7 +133,7 @@ function App() {
               locale={locale}
               view={calendarView}
               maxDate={gregorian(current)}
-              title={locale === "en" ? "Select date of birth" : "انتخاب تاریخ تولد"}
+              // title={locale === "en" ? "Select date of birth" : "انتخاب تاریخ تولد"}
               placeholder={locale === "en" ? "1375/02/26" : "۱۳۷۵/۰۲/۲۶"}
               inputProps={{
                 "aria-labelledby": "dob-label",
@@ -211,7 +210,7 @@ function App() {
           <span className="note-label">BUILT FOR A QUICK TRY</span>
           <ul>
             <li>Saturday-first calendar with language-aware direction</li>
-            <li>English, Dari & Farsi labels</li>
+            <li>English & Dari/Farsi labels</li>
             <li>Date-only Gregorian storage</li>
           </ul>
           <p className="quiet">
