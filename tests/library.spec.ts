@@ -42,7 +42,7 @@ test("controlled invalid draft remains visible and cannot submit a stale date", 
   await expect(input).toHaveValue("۱۳۷۵/۰۲/۲۷");
   await page.getByRole("button", { name: "External value" }).click();
   await expect(input).toHaveValue("۱۳۷۵/۰۲/۲۶");
-  await page.getByRole("button", { name: "Clear date" }).click();
+  await page.locator(".custom-root").getByRole("button", { name: "Clear date" }).click();
   await expect(input).toHaveValue("");
   await expect(page.getByTestId("value")).toHaveText("null");
 });

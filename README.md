@@ -44,7 +44,7 @@ Use `value` + `onChange` for a controlled date or `defaultValue` for an uncontro
 | `isDateDisabled(date)` | Disable individual ISO dates. |
 | `open`, `defaultOpen`, `onOpenChange` | Controlled/uncontrolled popup visibility. |
 | `disabled`, `readOnly`, `required` | Standard input behavior; disabled/readonly prevent opening. |
-| `clearable` | `false`; show a clear button when a value is present. |
+| `clearable` | `true`; show a clear button when a value is present. |
 | `closeOnSelect`, `showToday` | Both `true`. |
 | `id`, `name`, `label`, `placeholder`, `title` | Input identity, form field, visible label, placeholder, and dialog title. |
 | `inputRef`, `inputProps` | Input ref and additional native attributes/events, including ARIA attributes. |

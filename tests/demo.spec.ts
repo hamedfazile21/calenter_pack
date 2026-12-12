@@ -66,7 +66,7 @@ test("all digit scripts, clear and reset", async ({ page }) => {
     await page.getByRole("button", { name: "Save" }).click();
     await expect(page.getByTestId("saved")).toContainText("1996-05-15");
   }
-  await page.getByRole("button", { name: "Clear", exact: false }).click();
+  await page.getByRole("button", { name: "پاک کردن · Clear", exact: true }).click();
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.getByTestId("saved")).toContainText("null");
   await page.getByRole("button", { name: "Load sample" }).click();

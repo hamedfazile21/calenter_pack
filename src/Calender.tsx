@@ -67,6 +67,7 @@ export type CalenderProps = {
   inputValue?: string;
   onInputChange?: (text: string) => void;
   onInvalid?: (text: string) => void;
+  /** Popup presentation. @default "dropdown" */
   view?: "modal" | "dropdown";
   open?: boolean;
   defaultOpen?: boolean;
@@ -79,9 +80,11 @@ export type CalenderProps = {
   disabled?: boolean;
   readOnly?: boolean;
   required?: boolean;
+  /** Show a clear button when a value is present. @default true */
   clearable?: boolean;
   closeOnSelect?: boolean;
   showToday?: boolean;
+  /** Remove the default styles and classes. @default false */
   unstyle?: boolean;
   className?: string;
   classNamePrefix?: string;
@@ -106,7 +109,7 @@ export function Calender(p: CalenderProps) {
     disabled = false,
     readOnly = false,
     closeOnSelect = true,
-    clearable = false,
+    clearable = true,
     showToday = true,
   } = p;
   const uid = useId();
