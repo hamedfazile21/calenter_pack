@@ -1,4 +1,30 @@
-# calender
+# Shamsi calendar prototype
+
+The `demo/` app is independent of the library starter; no package build or publication is needed.
+
+```sh
+npm install
+npm run demo
+```
+
+Open http://localhost:5173. On a phone on the same network, use the Network URL Vite prints (allow port 5173 through your local firewall if needed).
+
+- `npm run demo:build`: typecheck and build only the browser demo.
+- `npm run demo:typecheck`: check the demo types.
+- `npm test`: Playwright Chrome tests at desktop and mobile viewport sizes. Chrome defaults to `/usr/bin/google-chrome`; set `CHROME_PATH` if installed elsewhere.
+- `npm run typecheck`: existing library typecheck, without emitting a package.
+
+The optional DOB uses YYYY/MM/DD or YYYY-MM-DD input, accepting Persian, Arabic-Indic, and Latin digits. Supported years start at Shamsi 1200; future birth dates are rejected. Today is determined in Asia/Kabul. Save parses the current draft and rejects invalid text without submitting a prior value. Empty Save writes null. Load sample loads the synthetic Gregorian `1996-05-15`. Reset clears only the draft; the saved panel remains. Saves are in React memory and disappear on refresh.
+
+Conversion uses **jalaali-js's Borkowski algorithm**, independent of display language: https://github.com/jalaali/jalaali-js. Both locale choices use this same rule, with explicit Afghan Dari and Iranian Persian month-name tables. Calendar arithmetic, leap years, month lengths, and conversion are delegated to the library. No timestamp is stored.
+
+**Open validation case:** 1 Hamal 1371 has a reported March 20 versus March 21, 1992 discrepancy. The chosen library returns March 21. Historical Afghan accuracy has not been established; the test records this implementation's output, not an authoritative Afghan result. This remains open and does not block the UI prototype.
+
+Browser tests cover direct year selection, unchanged dates across locale switches, invalid input followed by Save, digit scripts, clearing/resetting, empty opening, keyboard navigation, and viewport overflow. Actual phone hardware, assistive technology, cross-browser behavior, and historical Afghan calendar validation remain manual follow-up work.
+
+---
+
+## Original library starter
 
 A React component package starter using TypeScript, TSX, npm, and ES modules. The package name is `calender`.
 
