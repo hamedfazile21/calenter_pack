@@ -1,21 +1,18 @@
 import { useRef, useState } from "react";
-import type { KeyboardEvent, FormEvent } from "react";
+import type { FormEvent } from "react";
 import { createRoot } from "react-dom/client";
 import {
   MIN_YEAR,
-  months,
-  digits,
   today,
   format,
   parse,
   gregorian,
   fromGregorian,
-  jalaaliMonthLength,
-  j2d,
-  d2j,
 } from "./date";
-import type { Day, Locale } from "./date";
+import type { Locale } from "./date";
 import "./style.css";
+import { Calender } from "../src/index";
+import { LibraryFixture } from "./library-fixture";
 
 function App() {
   const [locale, setLocale] = useState<Locale>("fa-AF");
@@ -24,52 +21,12 @@ function App() {
   const [saveCount, setSaveCount] = useState(0);
   const [message, setMessage] = useState("");
   const [error, setError] = useState(false);
-  const [view, setView] = useState<Day>(today);
-  const dialog = useRef<HTMLDialogElement>(null);
+  const [calendarView, setCalendarView] = useState<"modal" | "dropdown">(
+    "modal",
+  );
   const input = useRef<HTMLInputElement>(null);
-  const grid = useRef<HTMLDivElement>(null);
   const current = today();
-  const selected = parse(raw);
-  const names = months[locale];
   const isAf = locale === "fa-AF";
-  const length = jalaaliMonthLength(view.jy, view.jm);
-  const first = fromDayToWeekday({ ...view, jd: 1 });
-  function open() {
-    setView(selected ?? current);
-    dialog.current?.showModal();
-  }
-  function choose(day: Day) {
-    setRaw(format(day));
-    setError(false);
-    setMessage("");
-    dialog.current?.close();
-    input.current?.focus();
-  }
-  function changeMonth(delta: number) {
-    const month = view.jy * 12 + view.jm - 1 + delta;
-    setView({ jy: Math.floor(month / 12), jm: (month % 12) + 1, jd: 1 });
-  }
-  function keyboard(event: KeyboardEvent<HTMLButtonElement>, day: Day) {
-    const offsets: Record<string, number> = {
-      ArrowLeft: 1,
-      ArrowRight: -1,
-      ArrowDown: 7,
-      ArrowUp: -7,
-      Home: -fromDayToWeekday(day),
-      End: 6 - fromDayToWeekday(day),
-    };
-    const offset = offsets[event.key];
-    if (offset === undefined) return;
-    event.preventDefault();
-    const next = d2j(j2d(day.jy, day.jm, day.jd) + offset);
-    if (next.jy < MIN_YEAR || gregorian(next) > gregorian(current)) return;
-    setView(next);
-    requestAnimationFrame(() =>
-      grid.current
-        ?.querySelector<HTMLButtonElement>(`[data-day="${next.jd}"]`)
-        ?.focus(),
-    );
-  }
   function save(event: FormEvent) {
     event.preventDefault();
     const value = parse(raw);
@@ -141,41 +98,53 @@ function App() {
               ))}
             </div>
           </fieldset>
+          <fieldset className="locale">
+            <legend>Calendar appearance</legend>
+            <div className="segmented">
+              {(["modal", "dropdown"] as const).map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  aria-pressed={calendarView === mode}
+                  onClick={() => setCalendarView(mode)}
+                >
+                  {mode === "modal" ? "Modal" : "Dropdown"}
+                </button>
+              ))}
+            </div>
+          </fieldset>
           <div className="employee">
             <span>کارمند نمونه</span>
             <strong>مینا — DEMO 001</strong>
             <small>اطلاعات ساختگی · Synthetic data</small>
           </div>
           <form onSubmit={save} noValidate>
-            <label htmlFor="dob">
+            <label id="dob-label" htmlFor="dob">
               تاریخ تولد <span lang="en">/ Date of birth</span>
               <small className="optional">اختیاری</small>
             </label>
-            <div className={`date-input ${error ? "invalid" : ""}`}>
-              <input
-                ref={input}
-                id="dob"
-                dir="ltr"
-                autoComplete="off"
-                placeholder="۱۳۷۵/۰۲/۲۶"
-                value={raw}
-                aria-invalid={error}
-                aria-describedby={error ? "date-help date-error" : "date-help"}
-                onChange={(e) => {
-                  setRaw(e.target.value);
-                  setError(false);
-                  setMessage("");
-                }}
-              />
-              <button
-                type="button"
-                aria-label="باز کردن تقویم / Open calendar"
-                aria-haspopup="dialog"
-                onClick={open}
-              >
-                ▦
-              </button>
-            </div>
+            <Calender
+              id="dob"
+              inputRef={input}
+              inputValue={raw}
+              locale={locale}
+              view={calendarView}
+              maxDate={gregorian(current)}
+              title="انتخاب تاریخ تولد"
+              placeholder="۱۳۷۵/۰۲/۲۶"
+              inputProps={{
+                "aria-labelledby": "dob-label",
+                "aria-invalid": error,
+                "aria-describedby": error
+                  ? "date-help date-error"
+                  : "date-help",
+              }}
+              onInputChange={(text) => {
+                setRaw(text);
+                setError(false);
+                setMessage("");
+              }}
+            />
             <p id="date-help" className="help">
               سال / ماه / روز · YYYY/MM/DD
               <br />
@@ -213,7 +182,6 @@ function App() {
                   setRaw("");
                   setError(false);
                   setMessage("");
-                  setView(current);
                 }}
               >
                 بازنشانی · Reset
@@ -223,128 +191,6 @@ function App() {
               {message}
             </p>
           </form>
-          <dialog
-            ref={dialog}
-            aria-labelledby="calendar-title"
-            lang={locale}
-            dir="rtl"
-            onClick={(e) => {
-              if (e.target === dialog.current) dialog.current.close();
-            }}
-          >
-            <div className="calendar">
-              <div className="calendar-title">
-                <h2 id="calendar-title">انتخاب تاریخ تولد</h2>
-                <button
-                  type="button"
-                  aria-label="Close calendar"
-                  onClick={() => dialog.current?.close()}
-                >
-                  ×
-                </button>
-              </div>
-              <div className="calendar-nav">
-                <button
-                  type="button"
-                  aria-label="Previous month"
-                  disabled={view.jy === MIN_YEAR && view.jm === 1}
-                  onClick={() => changeMonth(-1)}
-                >
-                  →
-                </button>
-                <label className="selector">
-                  <span>ماه / Month</span>
-                  <select
-                    aria-label="Month"
-                    value={view.jm}
-                    onChange={(e) =>
-                      setView({ ...view, jm: Number(e.target.value), jd: 1 })
-                    }
-                  >
-                    {names.map((name, i) => (
-                      <option value={i + 1} key={name}>
-                        {name}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="selector">
-                  <span>سال / Year</span>
-                  <select
-                    aria-label="Year"
-                    value={view.jy}
-                    onChange={(e) =>
-                      setView({ ...view, jy: Number(e.target.value), jd: 1 })
-                    }
-                  >
-                    {Array.from(
-                      { length: current.jy - MIN_YEAR + 1 },
-                      (_, i) => current.jy - i,
-                    ).map((y) => (
-                      <option value={y} key={y}>
-                        {digits(y)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <button
-                  type="button"
-                  aria-label="Next month"
-                  disabled={view.jy === current.jy && view.jm === 12}
-                  onClick={() => changeMonth(1)}
-                >
-                  ←
-                </button>
-              </div>
-              <p className="month-title" aria-live="polite">
-                {names[view.jm - 1]} {digits(view.jy)}
-              </p>
-              <div className="weekdays" aria-hidden="true">
-                {["ش", "ی", "د", "س", "چ", "پ", "ج"].map((d) => (
-                  <span key={d}>{d}</span>
-                ))}
-              </div>
-              <div
-                className="days"
-                ref={grid}
-                role="group"
-                aria-label="Days; use arrow keys to navigate"
-              >
-                {Array.from({ length: first }, (_, i) => (
-                  <span key={`blank-${i}`} />
-                ))}
-                {Array.from({ length }, (_, i) => i + 1).map((d) => {
-                  const day = { ...view, jd: d };
-                  const iso = gregorian(day);
-                  const active = selected && gregorian(selected) === iso;
-                  return (
-                    <button
-                      type="button"
-                      key={d}
-                      data-day={d}
-                      aria-label={`${digits(d)} ${names[view.jm - 1]} ${digits(view.jy)}`}
-                      aria-pressed={Boolean(active)}
-                      aria-current={
-                        iso === gregorian(current) ? "date" : undefined
-                      }
-                      disabled={iso > gregorian(current)}
-                      className={active ? "selected" : ""}
-                      tabIndex={d === Math.min(view.jd, length) ? 0 : -1}
-                      onKeyDown={(e) => keyboard(e, day)}
-                      onClick={() => choose(day)}
-                    >
-                      {digits(d)}
-                    </button>
-                  );
-                })}
-              </div>
-              <p className="help">
-                سال را مستقیم انتخاب کنید · Choose any year directly.
-                <br />
-                Arrow keys: move · Enter: select · Esc: close
-              </p>
-            </div>
-          </dialog>
         </section>
         <aside className="notes">
           <span className="note-number">01 / 03</span>
@@ -413,8 +259,10 @@ function App() {
     </main>
   );
 }
-function fromDayToWeekday(day: Day) {
-  return (j2d(day.jy, day.jm, day.jd) + 2) % 7;
-}
-
-createRoot(document.getElementById("root")!).render(<App />);
+createRoot(document.getElementById("root")!).render(
+  new URLSearchParams(location.search).has("fixture") ? (
+    <LibraryFixture />
+  ) : (
+    <App />
+  ),
+);

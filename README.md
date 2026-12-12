@@ -1,73 +1,121 @@
-# Shamsi calendar prototype
+# Calender
 
-The `demo/` app is independent of the library starter; no package build or publication is needed.
-
-```sh
-npm install
-npm run demo
-```
-
-Open http://localhost:5173. On a phone on the same network, use the Network URL Vite prints (allow port 5173 through your local firewall if needed).
-
-- `npm run demo:build`: typecheck and build only the browser demo.
-- `npm run demo:typecheck`: check the demo types.
-- `npm test`: Playwright Chrome tests at desktop and mobile viewport sizes. Chrome defaults to `/usr/bin/google-chrome`; set `CHROME_PATH` if installed elsewhere.
-- `npm run typecheck`: existing library typecheck, without emitting a package.
-
-The optional DOB uses YYYY/MM/DD or YYYY-MM-DD input, accepting Persian, Arabic-Indic, and Latin digits. Supported years start at Shamsi 1200; future birth dates are rejected. Today is determined in Asia/Kabul. Save parses the current draft and rejects invalid text without submitting a prior value. Empty Save writes null. Load sample loads the synthetic Gregorian `1996-05-15`. Reset clears only the draft; the saved panel remains. Saves are in React memory and disappear on refresh.
-
-Conversion uses **jalaali-js's Borkowski algorithm**, independent of display language: https://github.com/jalaali/jalaali-js. Both locale choices use this same rule, with explicit Afghan Dari and Iranian Persian month-name tables. Calendar arithmetic, leap years, month lengths, and conversion are delegated to the library. No timestamp is stored.
-
-**Open validation case:** 1 Hamal 1371 has a reported March 20 versus March 21, 1992 discrepancy. The chosen library returns March 21. Historical Afghan accuracy has not been established; the test records this implementation's output, not an authoritative Afghan result. This remains open and does not block the UI prototype.
-
-Browser tests cover direct year selection, unchanged dates across locale switches, invalid input followed by Save, digit scripts, clearing/resetting, empty opening, keyboard navigation, and viewport overflow. Actual phone hardware, assistive technology, cross-browser behavior, and historical Afghan calendar validation remain manual follow-up work.
-
----
-
-## Original library starter
-
-A React component package starter using TypeScript, TSX, npm, and ES modules. The package name is `calender`.
-
-## Usage
-
-After installing this package in a React app:
+A React + TypeScript Solar Hijri date picker with Dari (`fa-AF`) and Persian (`fa-IR`) month names, polished default styles, dropdown and modal views, and per-part customization. React 18 or 19 is required.
 
 ```tsx
+import { useState } from 'react';
 import { Calender } from 'calender';
 
 export function App() {
-  return <Calender className="my-calendar">My calendar</Calender>;
+  const [date, setDate] = useState<string | null>(null);
+  return (
+    <Calender
+      value={date}
+      onChange={setDate}
+      label="Date of birth"
+      name="dateOfBirth"
+      view="dropdown" // or "modal"
+      locale="fa-AF"
+      clearable
+      maxDate="2026-12-12"
+    />
+  );
 }
 ```
 
-`Calender` is a starter component, ready for your calendar UI implementation. It accepts standard div props and children. React 18 or 19 is required as a peer dependency; the consuming app supplies React.
+Pass each option directly as a React prop. Styles are included automatically; no CSS import is needed.
+
+## Values and forms
+
+`value`, `defaultValue`, `minDate`, `maxDate`, `isDateDisabled`, and `onChange` use Gregorian date-only strings (`YYYY-MM-DD`), never timestamps. The visible input uses Shamsi `YYYY/MM/DD` and accepts Latin, Persian, and Arabic-Indic digits. Empty or invalid input emits `null`; invalid text remains visible, sets `aria-invalid`, and blocks native form submission. `onInvalid` reports invalid edits. `name` adds a hidden field containing the valid ISO date or an empty string.
+
+Use `value` + `onChange` for a controlled date or `defaultValue` for an uncontrolled date. To control the draft text too, use `inputValue` + `onInputChange`; the caller must update that text when changing the date externally. Do not switch between controlled and uncontrolled modes during a component's lifetime.
+
+## Props
+
+| Prop | Default / behavior |
+| --- | --- |
+| `view` | `'dropdown'`; also `'modal'`. Clicking the input or calendar button opens it. |
+| `locale` | `'fa-AF'`; also `'fa-IR'`. Changes labels, not conversion rules. |
+| `timeZone` | `'Asia/Kabul'`; determines today. |
+| `value`, `defaultValue`, `onChange` | Controlled/uncontrolled ISO date or `null`. |
+| `inputValue`, `onInputChange`, `onInvalid` | Draft-text control and invalid-edit notification. |
+| `minDate`, `maxDate` | Inclusive ISO bounds; default Shamsi 1200/01/01–3177/12/29. Invalid bounds throw `RangeError`. |
+| `isDateDisabled(date)` | Disable individual ISO dates. |
+| `open`, `defaultOpen`, `onOpenChange` | Controlled/uncontrolled popup visibility. |
+| `disabled`, `readOnly`, `required` | Standard input behavior; disabled/readonly prevent opening. |
+| `clearable` | `false`; show a clear button when a value is present. |
+| `closeOnSelect`, `showToday` | Both `true`. |
+| `id`, `name`, `label`, `placeholder`, `title` | Input identity, form field, visible label, placeholder, and dialog title. |
+| `inputRef`, `inputProps` | Input ref and additional native attributes/events, including ARIA attributes. |
+| `unstyle` | `false`; removes library CSS and all generated classes. Caller classes remain. |
+| `className`, `classNames`, `classNamePrefix` | Root class, per-part classes/callbacks, and additional prefixed hooks. |
+
+## CSS and Tailwind
+
+Each visual part has a stable `calender__PART` class. `classNames` accepts strings or callbacks with `{ isOpen, isDisabled, isSelected, isToday, date }`. Day callbacks receive their own date and state. The root also accepts `className`. `classNamePrefix="booking"` adds `booking__PART` hooks alongside the standard hooks.
+
+Available parts:
+
+```text
+root label control input trigger icon clear panel header title close
+navigation previous next monthSelect yearSelect option monthTitle
+weekdays weekday days emptyDay day footer today hint
+```
+
+Days expose `data-date`, `data-selected`, and `data-today`; panels expose `data-view`. Defaults use the low-specificity `calender` CSS layer and the accent variable `--calender-accent`.
+
+```tsx
+<Calender
+  classNames={{
+    input: 'text-sm tracking-wide',
+    panel: 'rounded-2xl shadow-xl',
+    day: ({ isSelected }) => isSelected
+      ? 'bg-indigo-600 text-white'
+      : 'hover:bg-indigo-50',
+  }}
+/>
+```
+
+Tailwind classes are forwarded unchanged. Keep complete utility strings in files scanned by your Tailwind setup. When keeping defaults, declare the `calender` layer before your utility layer in the application's CSS (for example `@layer calender, theme, base, components, utilities;` before Tailwind's import). Unlayered custom CSS also overrides the defaults.
+
+For complete control, `unstyle` removes default layout as well as decoration, including dropdown positioning and day-grid layout. Supply these through your own CSS or utilities:
+
+```tsx
+<Calender
+  unstyle
+  classNames={{
+    root: 'relative text-slate-900',
+    control: 'flex rounded-lg border bg-white',
+    input: 'min-w-0 flex-1 bg-transparent p-3',
+    trigger: 'p-3',
+    panel: 'absolute end-0 top-full z-50 mt-2 w-80 max-w-[calc(100vw-24px)] rounded-xl border bg-white p-4 shadow-xl',
+    header: 'flex items-center justify-between',
+    navigation: 'flex items-center gap-2',
+    weekdays: 'grid grid-cols-7 text-center',
+    days: 'grid grid-cols-7 gap-1',
+    day: ({ isSelected, isDisabled }) =>
+      `h-10 rounded-lg ${isSelected ? 'bg-indigo-600 text-white' : 'hover:bg-indigo-50'} ${isDisabled ? 'opacity-30' : ''}`,
+  }}
+/>
+```
+
+This example styles the dropdown. For an unstyled modal, give `panel` centered dialog styles instead. Native browser styles still apply when unstyled. Modal mode uses native `<dialog>` for focus containment; dropdown mode stays in normal document flow, is positioned below the input, and can be clipped by an ancestor with `overflow: hidden`. Escape closes either view; outside click closes the dropdown. Arrow keys move through dates (RTL left/right), Home/End move within the week, and Enter selects.
 
 ## Development
 
 ```sh
 npm install
-npm run dev
+npm run demo
+npm run build
+npm run demo:build
+npm test
 ```
 
-Build your component in `src/Calender.tsx`, add other components in `src/`, and export the public API from `src/index.ts`.
-Use `.js` extensions in relative imports (for example, `export { example } from './example.js'`), so compiled imports work in Node.js.
+The demo at http://localhost:5173 uses the actual library and includes modal/dropdown switches. Its optional birth-date form restricts dates through today. Saved values remain in memory only. Browser tests cover both desktop and mobile viewports; Chrome defaults to `/usr/bin/google-chrome` (`CHROME_PATH` overrides it).
 
-## Commands
+`npm run typecheck` checks the library; `npm run demo:typecheck` checks the demo. `npm pack --dry-run` previews the compiled package. `jalaali-js` is a runtime dependency; React remains a peer dependency.
 
-- `npm run dev`: compile whenever source files change.
-- `npm run typecheck`: check types without generating files.
-- `npm run build`: clean and generate JavaScript and type declarations in `dist/`.
-- `npm run clean`: remove generated output.
-- `npm pack --dry-run`: build and preview the package contents.
-- `npm pack`: build and create an installable package archive.
+## Conversion scope
 
-The package exposes `dist/index.js` and its TypeScript declarations through the root export. Consumers use ES module imports.
-React stays an external dependency and is not bundled into the output.
-
-To try the package locally, run `npm pack` and install the resulting archive in a React app with `npm install /path/to/calender-0.1.0.tgz`.
-
-## Publishing
-
-Before publishing, choose an available package name (or a scoped name), fill in the description and author, and choose a license. The starter uses `UNLICENSED` until you decide.
-
-Run `npm run typecheck` and `npm pack --dry-run`, then publish with `npm publish` when ready. The `prepack` script builds the package automatically.
+Both locales use jalaali-js's Borkowski algorithm. Supported input years are Shamsi 1200–3177. Historical Afghan accuracy has not been independently verified: the reported March 20 versus March 21, 1992 discrepancy for 1 Hamal 1371 remains open; this implementation returns March 21. A language switch does not imply a different historical calendar rule.

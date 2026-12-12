@@ -8,14 +8,16 @@ test("empty opening selects nothing; direct year and month selection; locale pre
   page,
 }) => {
   await page.getByRole("button", { name: "Open calendar" }).click();
-  await expect(page.locator('.days [aria-pressed="true"]')).toHaveCount(0);
+  await expect(
+    page.locator('.calender__days [aria-pressed="true"]'),
+  ).toHaveCount(0);
   await page
     .getByRole("combobox", { name: "Year", exact: true })
     .selectOption("1375");
   await page
     .getByRole("combobox", { name: "Month", exact: true })
     .selectOption("1");
-  await expect(page.locator(".month-title")).toHaveText("حمل ۱۳۷۵");
+  await expect(page.locator(".calender__monthTitle")).toHaveText("حمل ۱۳۷۵");
   await page.getByRole("button", { name: "۱۵ حمل ۱۳۷۵", exact: true }).click();
   await expect(
     page.getByRole("textbox", { name: /Date of birth/ }),
@@ -27,7 +29,9 @@ test("empty opening selects nothing; direct year and month selection; locale pre
     page.getByRole("textbox", { name: /Date of birth/ }),
   ).toHaveValue("۱۳۷۵/۰۱/۱۵");
   await page.getByRole("button", { name: "Open calendar" }).click();
-  await expect(page.locator(".month-title")).toHaveText("فروردین ۱۳۷۵");
+  await expect(page.locator(".calender__monthTitle")).toHaveText(
+    "فروردین ۱۳۷۵",
+  );
   await expect(
     page.getByRole("button", { name: "۱۵ فروردین ۱۳۷۵", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
