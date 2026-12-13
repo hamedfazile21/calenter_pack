@@ -20,7 +20,7 @@
   select {
     cursor: pointer;
   }
-  button {
+  button:not(.calender__root button) {
     min-height: 44px;
     border: 1px solid #d8dfd7;
     background: white;

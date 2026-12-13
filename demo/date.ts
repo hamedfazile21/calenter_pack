@@ -1,7 +1,6 @@
 import {
   toGregorian,
   toJalaali,
-  isValidJalaaliDate,
   jalaaliMonthLength,
   j2d,
   d2j,
@@ -45,19 +44,4 @@ export function format(day: Day) {
     `${day.jy}/${String(day.jm).padStart(2, "0")}/${String(day.jd).padStart(2, "0")}`,
   );
 }
-export function parse(value: string): Day | null {
-  const match = /^(\d{4})[/-](\d{1,2})[/-](\d{1,2})$/.exec(normalize(value));
-  if (!match) return null;
-  const day = {
-    jy: Number(match[1]),
-    jm: Number(match[2]),
-    jd: Number(match[3]),
-  };
-  if (
-    day.jy < MIN_YEAR ||
-    day.jy > today().jy ||
-    !isValidJalaaliDate(day.jy, day.jm, day.jd)
-  )
-    return null;
-  return gregorian(day) <= gregorian(today()) ? day : null;
-}
+export { parse } from "../src/date";

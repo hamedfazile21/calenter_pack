@@ -119,3 +119,17 @@ test("conversion validates month lengths and leap days; recorded rule output", (
   expect(parse("1375/07/31")).toBeNull();
   expect(gregorian({ jy: 1371, jm: 1, jd: 1 })).toBe("1992-03-21");
 });
+
+test("a selected future date saves and survives a locale change", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-13T08:00:00Z"));
+  await page.reload();
+  await page.getByRole("button", { name: "Open calendar" }).click();
+  await page.locator('[data-date="2026-12-14"]').click();
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  await expect(page.getByTestId("saved")).toContainText("2026-12-14");
+  await page.getByRole("button", { name: "دری · افغانستان" }).click();
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("alert")).toHaveCount(0);
+  await expect(page.getByTestId("saved")).toContainText("2026-12-14");
+});

@@ -118,7 +118,7 @@ npm run demo:build
 npm test
 ```
 
-The demo at http://localhost:5173 uses the actual library and includes modal/dropdown switches. Its optional birth-date form restricts dates through today. Saved values remain in memory only. Browser tests cover both desktop and mobile viewports; Chrome defaults to `/usr/bin/google-chrome` (`CHROME_PATH` overrides it).
+The demo at http://localhost:5173 uses the actual library and includes modal/dropdown switches. Its optional date form allows future dates by default; set `allowFuture={false}` to restrict selection through today. Saved values remain in memory only. Browser tests cover both desktop and mobile viewports; Chrome defaults to `/usr/bin/google-chrome` (`CHROME_PATH` overrides it).
 
 `npm run typecheck` checks the library; `npm run demo:typecheck` checks the demo. `npm pack --dry-run` previews the compiled package. `jalaali-js` is a runtime dependency; React remains a peer dependency.
 

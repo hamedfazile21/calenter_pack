@@ -95,7 +95,7 @@ export const defaultStyles = `@layer calender {
   font:inherit;
   min-width:0;
   min-height:30px;
-  padding:3px 5px;
+  padding:0;
   border:0;
   border-radius:4px;
   background:transparent;
@@ -137,7 +137,7 @@ export const defaultStyles = `@layer calender {
   grid-template-columns:repeat(3,minmax(0,1fr));
   gap:4px;
   min-height:220px;
-  padding-block:2px;
+  padding:0;
 }
 :where(.calender__monthOption,.calender__yearOption) {
   font:inherit;
@@ -145,7 +145,7 @@ export const defaultStyles = `@layer calender {
   font-variant-numeric:tabular-nums;
   min-width:0;
   min-height:44px;
-  padding:6px 4px;
+  padding:0;
   border:1px solid transparent;
   border-radius:4px;
   background:transparent;

@@ -1,12 +1,7 @@
 import { useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { createRoot } from "react-dom/client";
-import {
-  MIN_YEAR,
-  parse,
-  gregorian,
-  fromGregorian,
-} from "./date";
+import { MIN_YEAR, parse, gregorian, fromGregorian } from "./date";
 import type { Locale } from "../src";
 import { format as formatLocalized } from "../src/date";
 import "./style.css";
@@ -27,7 +22,7 @@ function App() {
   function save(event: FormEvent) {
     event.preventDefault();
     const value = parse(raw);
-    if (raw.trim() && !value) {
+    if (raw.trim() && (!value || !input.current?.validity.valid)) {
       setError(true);
       setMessage("");
       input.current?.focus();
@@ -67,7 +62,11 @@ function App() {
         </p>
       </section>
       <div className="workspace">
-        <section className="form-card" dir={locale === "en" ? "ltr" : "rtl"} lang={locale}>
+        <section
+          className="form-card"
+          dir={locale === "en" ? "ltr" : "rtl"}
+          lang={locale}
+        >
           <div className="card-heading">
             <div>
               <span className="eyebrow">فرم آزمایشی</span>
@@ -154,7 +153,7 @@ function App() {
             {error && (
               <p id="date-error" role="alert" className="error">
                 تاریخ معتبر وارد کنید. Invalid date: use YYYY/MM/DD, a real day
-                from {MIN_YEAR} through today. Nothing was saved.
+                within the allowed range. Nothing was saved.
               </p>
             )}
             <div className="actions">
@@ -243,7 +242,7 @@ function App() {
             jalaali-js Borkowski algorithm
           </a>{" "}
           for all locales. The language switch changes labels only. Supported
-          birth dates: Shamsi {MIN_YEAR} through today in Kabul.
+          dates: Shamsi {MIN_YEAR}–3177. Future dates are allowed by default.
         </p>
         <p>
           <strong>Open validation case:</strong> 1 Hamal 1371 is reported as
