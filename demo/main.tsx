@@ -1,268 +1,84 @@
 import { useRef, useState } from "react";
-import type { FormEvent } from "react";
 import { createRoot } from "react-dom/client";
-import { MIN_YEAR, parse, gregorian, fromGregorian } from "./date";
-import type { Locale } from "../src";
-import { format as formatLocalized } from "../src/date";
-import "./style.css";
-import { Calender } from "../src/index";
+import { Calender, type CalenderProps } from "../src";
 import { LibraryFixture } from "./library-fixture";
+import "./style.css";
+
+const toggle = (enabled: boolean) => enabled ? ["On", "Off"] : ["Off", "On"];
+const options = {
+  view: ["Dropdown", "Modal"], locale: ["English"], timeZone: ["Asia/Kabul", "Local", "UTC", "America/New_York"],
+  value: ["Uncontrolled", "Empty", "2026-03-21"], defaultValue: ["Empty", "2026-03-21"],
+  open: ["Uncontrolled", "Open", "Closed"], defaultOpen: toggle(true),
+  allowFuture: toggle(true), minDate: ["None", "2000-01-01", "2020-01-01"],
+  maxDate: ["None", "2030-12-31", "2040-12-31"], isDateDisabled: ["None", "Fridays"],
+  disabled: toggle(false), readOnly: toggle(false), required: toggle(false),
+  clearable: toggle(true), closeOnSelect: toggle(true), showToday: toggle(true),
+  label: ["None", "Travel date", "Date of birth"], title: ["Default", "Choose a day"],
+  placeholder: ["Default", "Year / Month / Day"], inputValue: ["Uncontrolled", "1405/01/01", "Empty"],
+  unstyle: toggle(false), className: ["None", "Violet accent"], classNames: ["None", "Round days"],
+  classNamePrefix: ["Default", "custom"], id: ["Automatic", "travel-date"], name: ["None", "travelDate"],
+  inputProps: ["Default", "Numeric keyboard"], inputRef: ["None", "Attach ref"],
+  onChange: ["Off", "Log event"], onInputChange: ["Off", "Log event"],
+  onInvalid: ["Off", "Log event"], onOpenChange: ["Off", "Log event"],
+} satisfies Record<keyof CalenderProps, string[]>;
+type Key = keyof typeof options;
+const keys = Object.keys(options) as Key[];
+const defaults = Object.fromEntries(keys.map(key => [key, options[key][0]])) as Record<Key, string>;
 
 function App() {
-  const [locale, setLocale] = useState<Locale>("en");
-  const [raw, setRaw] = useState("");
-  const [saved, setSaved] = useState<string | null>(null);
-  const [saveCount, setSaveCount] = useState(0);
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState(false);
-  const [calendarView, setCalendarView] = useState<"modal" | "dropdown">(
-    "modal",
-  );
-  const input = useRef<HTMLInputElement>(null);
-  function save(event: FormEvent) {
-    event.preventDefault();
-    const value = parse(raw);
-    if (raw.trim() && (!value || !input.current?.validity.valid)) {
-      setError(true);
-      setMessage("");
-      input.current?.focus();
-      return;
-    }
-    setSaved(value ? gregorian(value) : null);
-    setSaveCount((n) => n + 1);
-    setError(false);
-    setMessage("به صورت آزمایشی ذخیره شد.");
-  }
-  function sample() {
-    setRaw(formatLocalized(fromGregorian("1996-05-15"), locale));
-    setSaved("1996-05-15");
-    setError(false);
-    setMessage("نمونهٔ ساختگی بارگذاری شد.");
-  }
-  return (
-    <main>
-      <header className="masthead">
-        <a href="./" className="brand">
-          <span className="brand-icon">◈</span> SHAMSI{" "}
-          <span className="brand-light">/ playground</span>
-        </a>
-        <span className="badge">INTERACTIVE PROTOTYPE</span>
-      </header>
-      <section className="intro">
-        <span className="eyebrow">01 — EMPLOYEE DETAILS</span>
-        <h1>
-          A familiar date.
-          <br />
-          <em>A simple beginning.</em>
-        </h1>
-        <p>
-          Try a Solar Hijri birth date in English or Dari/Farsi.
-          <br />
-          One field, two language options, the same day.
-        </p>
-      </section>
-      <div className="workspace">
-        <section
-          className="form-card"
-          dir={locale === "en" ? "ltr" : "rtl"}
-          lang={locale}
-        >
-          <div className="card-heading">
-            <div>
-              <span className="eyebrow">فرم آزمایشی</span>
-              <h2>{locale === "en" ? "Employee details" : "مشخصات کارمند"}</h2>
-            </div>
-            <span className="avatar" aria-hidden="true">
-              م
-            </span>
-          </div>
-          <fieldset className="locale">
-            <legend>
-              زبان نمایش <span lang="en">/ Display language</span>
-            </legend>
-            <div className="segmented">
-              {(["en", "fa-AF"] as const).map((l) => (
-                <button
-                  key={l}
-                  type="button"
-                  aria-pressed={locale === l}
-                  onClick={() => {
-                    setLocale(l);
-                    const day = parse(raw);
-                    if (day) setRaw(formatLocalized(day, l));
-                  }}
-                >
-                  {l === "en" ? "English" : "دری · افغانستان"}
-                  <small>{l}</small>
-                </button>
-              ))}
-            </div>
-          </fieldset>
-          <fieldset className="locale">
-            <legend>Calendar appearance</legend>
-            <div className="segmented">
-              {(["modal", "dropdown"] as const).map((mode) => (
-                <button
-                  key={mode}
-                  type="button"
-                  aria-pressed={calendarView === mode}
-                  onClick={() => setCalendarView(mode)}
-                >
-                  {mode === "modal" ? "Modal" : "Dropdown"}
-                </button>
-              ))}
-            </div>
-          </fieldset>
-          <div className="employee">
-            <span>کارمند نمونه</span>
-            <strong>مینا — DEMO 001</strong>
-            <small>اطلاعات ساختگی · Synthetic data</small>
-          </div>
-          <form onSubmit={save} noValidate>
-            <label id="dob-label" htmlFor="dob">
-              تاریخ تولد <span lang="en">/ Date of birth</span>
-              <small className="optional">اختیاری</small>
-            </label>
-            <Calender
-              id="dob"
-              inputRef={input}
-              inputValue={raw}
-              locale={locale}
-              view={calendarView}
-              // allowFuture={false}
-              // title={locale === "en" ? "Select date of birth" : "انتخاب تاریخ تولد"}
-              placeholder={locale === "en" ? "1375/02/26" : "۱۳۷۵/۰۲/۲۶"}
-              inputProps={{
-                "aria-labelledby": "dob-label",
-                "aria-invalid": error,
-                "aria-describedby": error
-                  ? "date-help date-error"
-                  : "date-help",
-              }}
-              onInputChange={(text) => {
-                setRaw(text);
-                setError(false);
-                setMessage("");
-              }}
-            />
-            <p id="date-help" className="help">
-              سال / ماه / روز · YYYY/MM/DD
-              <br />
-              ارقام فارسی، عربی یا لاتین · Persian, Arabic-Indic or Latin digits
-            </p>
-            {error && (
-              <p id="date-error" role="alert" className="error">
-                تاریخ معتبر وارد کنید. Invalid date: use YYYY/MM/DD, a real day
-                within the allowed range. Nothing was saved.
-              </p>
-            )}
-            <div className="actions">
-              <button className="primary" type="submit">
-                ذخیره · Save <span>←</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setRaw("");
-                  setError(false);
-                  setMessage("");
-                  input.current?.focus();
-                }}
-              >
-                پاک کردن · Clear
-              </button>
-            </div>
-            <div className="secondary-actions">
-              <button type="button" onClick={sample}>
-                بارگذاری نمونه · Load sample
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setRaw("");
-                  setError(false);
-                  setMessage("");
-                }}
-              >
-                بازنشانی · Reset
-              </button>
-            </div>
-            <p className="status" role="status">
-              {message}
-            </p>
-          </form>
-        </section>
-        <aside className="notes">
-          <span className="note-number">01 / 03</span>
-          <h2>
-            Less paging.
-            <br />
-            More choosing.
-          </h2>
-          <p>
-            Open the calendar and jump straight to a birth year. Or type a date
-            in the way that feels natural.
-          </p>
-          <div className="note-line" />
-          <span className="note-label">BUILT FOR A QUICK TRY</span>
-          <ul>
-            <li>Saturday-first calendar with language-aware direction</li>
-            <li>English & Dari/Farsi labels</li>
-            <li>Date-only Gregorian storage</li>
-          </ul>
-          <p className="quiet">
-            The date is optional. Clear + Save stores null. Reset clears the
-            draft; the last saved value stays below. Refresh starts a fresh
-            session.
-          </p>
-        </aside>
-      </div>
-      <section className="saved-panel" aria-labelledby="saved-title">
-        <div>
-          <span className="eyebrow">LOCAL SIMULATION</span>
-          <h2 id="saved-title">What gets saved</h2>
-          <p>Gregorian date only. No timestamp. Nothing leaves this page.</p>
-        </div>
-        <div className="saved-code">
-          <code data-testid="saved">
-            {JSON.stringify({ dateOfBirth: saved }, null, 2)}
-          </code>
-          <span data-testid="save-count">
-            {saveCount === 0
-              ? "No submissions yet"
-              : `${saveCount} successful submission${saveCount > 1 ? "s" : ""}`}
-          </span>
-        </div>
-      </section>
-      <details className="rule">
-        <summary>Conversion rule & an open validation case</summary>
-        <p>
-          This prototype uses the{" "}
-          <a href="https://github.com/jalaali/jalaali-js">
-            jalaali-js Borkowski algorithm
-          </a>{" "}
-          for all locales. The language switch changes labels only. Supported
-          dates: Shamsi {MIN_YEAR}–3177. Future dates are allowed by default.
-        </p>
-        <p>
-          <strong>Open validation case:</strong> 1 Hamal 1371 is reported as
-          March 20 vs. March 21, 1992. This library returns{" "}
-          {gregorian({ jy: 1371, jm: 1, jd: 1 })}. Historical Afghan accuracy
-          has not been verified; a locale label does not establish a different
-          historical calendar rule.
-        </p>
-      </details>
-      <footer>
-        SHAMSI / A small prototype, ready for your feedback.
-        <span>React + TypeScript</span>
-      </footer>
-    </main>
-  );
+  const [settings, setSettings] = useState(defaults);
+  const [event, setEvent] = useState("");
+  const [revision, restart] = useState(0);
+  const ref = useRef<HTMLInputElement>(null);
+  const s = settings;
+  const enabled = (key: Key) => s[key] === "On";
+  const log = (key: Key, value: unknown) => {
+    if (s[key] === "Log event") setEvent(key + "(" + JSON.stringify(value) + ")");
+  };
+  const props: CalenderProps = {
+    locale: "en", view: s.view === "Modal" ? "modal" : "dropdown",
+    timeZone: s.timeZone === "Local" ? Intl.DateTimeFormat().resolvedOptions().timeZone : s.timeZone,
+    value: s.value === "Uncontrolled" ? undefined : s.value === "Empty" ? null : s.value,
+    defaultValue: s.defaultValue === "Empty" ? null : s.defaultValue,
+    inputValue: s.inputValue === "Uncontrolled" ? undefined : s.inputValue === "Empty" ? "" : s.inputValue,
+    open: s.open === "Uncontrolled" ? undefined : s.open === "Open",
+    defaultOpen: enabled("defaultOpen") ? undefined : false, allowFuture: enabled("allowFuture"),
+    minDate: s.minDate === "None" ? undefined : s.minDate,
+    maxDate: s.maxDate === "None" ? undefined : s.maxDate,
+    isDateDisabled: s.isDateDisabled === "Fridays" ? date => new Date(date).getUTCDay() === 5 : undefined,
+    disabled: enabled("disabled"), readOnly: enabled("readOnly"), required: enabled("required"),
+    clearable: enabled("clearable"), closeOnSelect: enabled("closeOnSelect"), showToday: enabled("showToday"),
+    unstyle: enabled("unstyle"), className: s.className === "None" ? undefined : "violet",
+    classNames: s.classNames === "None" ? undefined : { day: "round-day" },
+    classNamePrefix: s.classNamePrefix === "Default" ? undefined : s.classNamePrefix,
+    id: s.id === "Automatic" ? undefined : s.id, name: s.name === "None" ? undefined : s.name,
+    label: s.label === "None" ? undefined : s.label, title: s.title === "Default" ? undefined : s.title,
+    placeholder: s.placeholder === "Default" ? undefined : s.placeholder,
+    inputProps: s.inputProps === "Default" ? undefined : { inputMode: "numeric" },
+    inputRef: s.inputRef === "None" ? undefined : ref,
+    onChange: value => log("onChange", value), onInputChange: text => log("onInputChange", text),
+    onInvalid: text => log("onInvalid", text), onOpenChange: open => {
+      log("onOpenChange", open);
+      if (s.open !== "Uncontrolled") setSettings(current => ({ ...current, open: open ? "Open" : "Closed" }));
+    },
+  };
+  return <main className="playground">
+    <h1>Calendar playground</h1>
+    <section className="preview" aria-label="Calendar preview">
+      <div className="sample"><Calender key={revision} {...props} /></div>
+    </section>
+    <div className="settings-heading"><h2>Calendar props</h2>
+      <button onClick={() => { setSettings(defaults); setEvent(""); restart(n => n + 1); }}>Reset defaults</button>
+    </div>
+    <section className="settings" aria-label="Calendar props">{keys.map(key =>
+      <label key={key}>{key}<select value={s[key]}
+        disabled={(key === "defaultValue" && s.value !== "Uncontrolled") || (key === "defaultOpen" && s.open !== "Uncontrolled")}
+        onChange={e => { setSettings({ ...s, [key]: e.target.value }); restart(n => n + 1); }}>
+        {options[key].map(option => <option key={option}>{option}</option>)}
+      </select></label>)}</section>
+    <output aria-live="polite">{event}</output>
+  </main>;
 }
 createRoot(document.getElementById("root")!).render(
-  new URLSearchParams(location.search).has("fixture") ? (
-    <LibraryFixture />
-  ) : (
-    <App />
-  ),
+  new URLSearchParams(location.search).has("fixture") ? <LibraryFixture /> : <App />,
 );

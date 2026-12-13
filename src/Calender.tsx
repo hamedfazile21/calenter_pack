@@ -76,6 +76,7 @@ export type CalenderProps = {
   /** Popup presentation. @default "dropdown" */
   view?: "modal" | "dropdown";
   open?: boolean;
+  /** Start the uncontrolled popup open. @default true */
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
   /** Display language and digits. @default "en" */
@@ -135,7 +136,7 @@ export function Calender(p: CalenderProps) {
     return d ? format(d, locale) : "";
   });
   const raw = p.inputValue ?? draft;
-  const [internalOpen, setInternalOpen] = useState(p.defaultOpen ?? false);
+  const [internalOpen, setInternalOpen] = useState(p.defaultOpen ?? true);
   const isOpen = (p.open ?? internalOpen) && !disabled && !readOnly;
   const current = today(p.timeZone);
   const min = p.minDate ? parseISO(p.minDate) : { jy: MIN_YEAR, jm: 1, jd: 1 };

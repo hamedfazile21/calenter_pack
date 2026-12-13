@@ -43,7 +43,7 @@ Use `value` + `onChange` for a controlled date or `defaultValue` for an uncontro
 | `inputValue`, `onInputChange`, `onInvalid` | Draft-text control and invalid-edit notification. |
 | `minDate`, `maxDate` | Inclusive ISO bounds; default Shamsi 1200/01/01–3177/12/29. Invalid bounds throw `RangeError`. |
 | `isDateDisabled(date)` | Disable individual ISO dates. |
-| `open`, `defaultOpen`, `onOpenChange` | Controlled/uncontrolled popup visibility. |
+| `open`, `defaultOpen`, `onOpenChange` | The popup starts open by default. Use `defaultOpen={false}` to start closed or `open` to control visibility. |
 | `disabled`, `readOnly`, `required` | Standard input behavior; disabled/readonly prevent opening. |
 | `clearable` | `true`; show a clear button when a value is present. |
 | `closeOnSelect`, `showToday` | Both `true`. |

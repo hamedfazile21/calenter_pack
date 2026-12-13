@@ -38,6 +38,7 @@ export function LibraryFixture() {
       <button>Outside</button>
       <form onSubmit={(e) => e.preventDefault()}>
         <Calender
+          defaultOpen={false}
           locale={locale}
           value={value}
           onChange={setValue}
@@ -60,7 +61,7 @@ export function LibraryFixture() {
         />
       </form>
       <output data-testid="value">{value ?? "null"}</output>
-      <Calender label="Independent" name="independent" defaultValue="1996-05-15" allowFuture={allowFuture} />
+      <Calender defaultOpen={false} label="Independent" name="independent" defaultValue="1996-05-15" allowFuture={allowFuture} />
     </main>
   );
 }

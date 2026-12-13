@@ -74,7 +74,8 @@ export const defaultStyles = `@layer calender {
 }
 :where(.calender__panel[data-view="dropdown"]) {
   position:absolute;
-  inset-block-start:calc(100% + 8px);
+  width:min(100%, 280px);
+  inset-block-start:calc(100% + 7px);
   inset-inline-end:0;
   z-index:50;
 }
