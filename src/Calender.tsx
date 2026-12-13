@@ -81,6 +81,8 @@ export type CalenderProps = {
   /** Display language and digits. @default "en" */
   locale?: Locale;
   timeZone?: string;
+  /** Allow dates after today in timeZone. Explicit date bounds still apply. @default true */
+  allowFuture?: boolean;
   minDate?: string;
   maxDate?: string;
   isDateDisabled?: (date: string) => boolean;
@@ -118,6 +120,7 @@ export function Calender(p: CalenderProps) {
     closeOnSelect = true,
     clearable = true,
     showToday = true,
+    allowFuture = true,
   } = p;
   const text = labels(locale);
   const rtl = locale !== "en";
@@ -136,11 +139,14 @@ export function Calender(p: CalenderProps) {
   const isOpen = (p.open ?? internalOpen) && !disabled && !readOnly;
   const current = today(p.timeZone);
   const min = p.minDate ? parseISO(p.minDate) : { jy: MIN_YEAR, jm: 1, jd: 1 };
-  const max = p.maxDate ? parseISO(p.maxDate) : { jy: 3177, jm: 12, jd: 29 };
-  if (!min || !max || gregorian(min) > gregorian(max))
+  const configuredMax = p.maxDate ? parseISO(p.maxDate) : { jy: 3177, jm: 12, jd: 29 };
+  if (!min || !configuredMax || gregorian(min) > gregorian(configuredMax))
     throw new RangeError(
       "Calender: minDate and maxDate must be valid ISO dates in ascending order (Shamsi 1200–3177).",
     );
+  const max = !allowFuture && gregorian(current) < gregorian(configuredMax)
+    ? current
+    : configuredMax;
   const minISO = gregorian(min),
     maxISO = gregorian(max);
   const clamp = (day: Day) =>

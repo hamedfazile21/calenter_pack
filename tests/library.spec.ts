@@ -185,3 +185,40 @@ test("year paging and grid keyboard navigation work in English and Farsi", async
     await page.keyboard.press("Escape");
   }
 });
+
+test("future dates default to allowed and can be disabled for input and navigation", async ({ page }) => {
+  // Kabul is already May 16 at this UTC instant.
+  await page.clock.setFixedTime(new Date("1996-05-15T22:00:00Z"));
+  await page.reload();
+  const input = page.getByLabel("Independent", { exact: true });
+  const root = page.locator(".calender__root").last();
+  const hidden = page.locator('input[name="independent"]');
+  await input.click();
+  await root.locator('[data-date="1996-05-17"]').click();
+  await expect(hidden).toHaveValue("1996-05-17");
+  await input.fill("1375/02/28");
+  await expect(input).toHaveAttribute("aria-invalid", "false");
+  await page.getByRole("button", { name: "Toggle future dates" }).click();
+  await expect(input).toHaveAttribute("aria-invalid", "true");
+  await expect(hidden).toHaveValue("");
+  await input.fill("1375/02/29");
+  await expect(input).toHaveAttribute("aria-invalid", "true");
+  await input.click();
+  await expect(root.locator('[data-date="1996-05-16"]')).toBeEnabled();
+  await expect(root.locator('[data-date="1996-05-17"]')).toBeDisabled();
+  await expect(root.locator(".calender__next")).toBeDisabled();
+  await root.locator('[data-date="1996-05-16"]').focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(root.locator('[data-date="1996-05-16"]')).toBeFocused();
+  await root.locator(".calender__monthSelect").click();
+  await expect(root.locator('[data-month="3"]')).toBeDisabled();
+  await root.locator(".calender__yearSelect").click();
+  await expect(root.locator('[data-year="1376"]')).toBeDisabled();
+  await root.locator('[data-year="1375"]').click();
+  await root.locator('[data-date="1996-05-16"]').click();
+  await expect(hidden).toHaveValue("1996-05-16");
+  await page.getByRole("button", { name: "Toggle future dates" }).click();
+  await input.click();
+  await root.locator('[data-date="1996-05-17"]').click();
+  await expect(hidden).toHaveValue("1996-05-17");
+});

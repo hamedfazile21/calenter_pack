@@ -17,7 +17,7 @@ export function App() {
       view="dropdown" // or "modal"
       locale="en" // or "fa", "fa-AF"
       clearable
-      maxDate="2026-12-12"
+      allowFuture={false} // Birth dates cannot be in the future
     />
   );
 }
@@ -38,6 +38,7 @@ Use `value` + `onChange` for a controlled date or `defaultValue` for an uncontro
 | `view` | `'dropdown'`; also `'modal'`. Clicking the input or calendar button opens it. |
 | `locale` | `'en'`; also `'fa'` and `'fa-AF'`. Localizes labels, digits, and layout direction; conversion rules stay the same. |
 | `timeZone` | `'Asia/Kabul'`; determines today. |
+| `allowFuture` | `true`; set to `false` to disable dates after today in `timeZone`, including typed dates and month/year navigation. Explicit `minDate`, `maxDate`, and `isDateDisabled` restrictions still apply. |
 | `value`, `defaultValue`, `onChange` | Controlled/uncontrolled ISO date or `null`. |
 | `inputValue`, `onInputChange`, `onInvalid` | Draft-text control and invalid-edit notification. |
 | `minDate`, `maxDate` | Inclusive ISO bounds; default Shamsi 1200/01/01–3177/12/29. Invalid bounds throw `RangeError`. |

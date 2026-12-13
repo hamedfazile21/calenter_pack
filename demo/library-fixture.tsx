@@ -9,6 +9,7 @@ export function LibraryFixture() {
   const [unstyle, setUnstyle] = useState(false);
   const [disabled, setDisabled] = useState(false);
   const [readOnly, setReadOnly] = useState(false);
+  const [allowFuture, setAllowFuture] = useState<boolean | undefined>(undefined);
   const [view, setView] = useState<"modal" | "dropdown">("dropdown");
   return (
     <main>
@@ -21,6 +22,7 @@ export function LibraryFixture() {
       <button onClick={() => setUnstyle((v) => !v)}>Toggle unstyle</button>
       <button onClick={() => setDisabled((v) => !v)}>Toggle disabled</button>
       <button onClick={() => setReadOnly((v) => !v)}>Toggle readonly</button>
+      <button onClick={() => setAllowFuture((v) => !(v ?? true))}>Toggle future dates</button>
       <button
         onClick={() => setView((v) => (v === "modal" ? "dropdown" : "modal"))}
       >
@@ -58,7 +60,7 @@ export function LibraryFixture() {
         />
       </form>
       <output data-testid="value">{value ?? "null"}</output>
-      <Calender label="Independent" defaultValue="1996-05-15" />
+      <Calender label="Independent" name="independent" defaultValue="1996-05-15" allowFuture={allowFuture} />
     </main>
   );
 }

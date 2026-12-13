@@ -3,7 +3,6 @@ import type { FormEvent } from "react";
 import { createRoot } from "react-dom/client";
 import {
   MIN_YEAR,
-  today,
   parse,
   gregorian,
   fromGregorian,
@@ -25,7 +24,6 @@ function App() {
     "modal",
   );
   const input = useRef<HTMLInputElement>(null);
-  const current = today();
   function save(event: FormEvent) {
     event.preventDefault();
     const value = parse(raw);
@@ -132,7 +130,7 @@ function App() {
               inputValue={raw}
               locale={locale}
               view={calendarView}
-              maxDate={gregorian(current)}
+              // allowFuture={false}
               // title={locale === "en" ? "Select date of birth" : "انتخاب تاریخ تولد"}
               placeholder={locale === "en" ? "1375/02/26" : "۱۳۷۵/۰۲/۲۶"}
               inputProps={{
