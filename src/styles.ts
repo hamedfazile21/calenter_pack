@@ -17,10 +17,27 @@ export const defaultStyles = `@layer calender {
   display:flex;
   align-items:center;
   gap:2px;
+  padding:0 2px;
+  border:1px solid var(--calender-border);
+  border-radius:6px;
+  background:#fff;
+  box-shadow:none;
+  transition:border-color .15s ease,box-shadow .15s ease;
+}
+:where(.calender__control:focus-within) {
+  border-color:var(--calender-accent);
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--calender-accent) 12%,transparent);
 }
 :where(.calender__input) {
+  font:inherit;
+  font-variant-numeric:tabular-nums;
   width:100%;
   min-width:0;
+  border:0;
+  background:transparent;
+  color:inherit;
+  outline:none;
+  letter-spacing:.025em;
 }
 :where(.calender__trigger,.calender__clear,.calender__close,.calender__previous,.calender__next,.calender__today) {
   font:inherit;
@@ -91,6 +108,9 @@ export const defaultStyles = `@layer calender {
   cursor:pointer;
 }
 :where(.calender__yearSelect) {font-variant-numeric:tabular-nums}
+:where(.calender__monthSelect[aria-pressed="true"],.calender__yearSelect[aria-pressed="true"]) {
+  color:var(--calender-accent);
+}
 :where(.calender__weekdays,.calender__days) {
   display:grid;
   grid-template-columns:repeat(7,minmax(0,1fr));
@@ -127,11 +147,16 @@ export const defaultStyles = `@layer calender {
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
   gap:4px;
-  min-height:220px;
+  min-height:200px;
   padding:0;
 }
 :where(.calender__monthOption,.calender__yearOption) {
-  width:64px;
+  width:max-content;
+  height:30px;
+  aspect-ratio:auto;
+  align-self:center;
+  padding:3px 4px;
+  border-radius:10px;
   overflow-wrap:anywhere;
 }
 @media (hover:hover) {
@@ -144,15 +169,24 @@ export const defaultStyles = `@layer calender {
   font-weight:400;
   box-shadow:0 0 0 2px var(--calender-accent);
 }
+:where(.calender__monthOption[aria-pressed="true"],.calender__yearOption[aria-pressed="true"]) {
+  border-color:var(--calender-accent);
+  box-shadow:0 1px 4px #0f172a40;
+}
 :where(.calender__root button:disabled) {color:#cbd5e1;cursor:not-allowed;box-shadow:none}
-:where(.calender__root select:disabled) {opacity:.5;cursor:not-allowed}
+:where(.calender__root input:disabled,.calender__root select:disabled) {opacity:.5;cursor:not-allowed}
 :where(.calender__root button:focus-visible,.calender__root select:focus-visible) {
   outline:2px solid var(--calender-accent);
   outline-offset:2px;
 }
 :where(.calender__footer) {border-top:1px solid var(--calender-border);margin-top:8px;padding-top:6px;display:flex;justify-content:space-between;align-items:center;gap:6px}
 :where(.calender__hint) {font-size:10px;color:var(--calender-muted)}
+:where(.calender__control[data-invalid="true"]) {border-color:#dc2626}
+:where(.calender__control[data-invalid="true"]:focus-within) {box-shadow:0 0 0 3px #dc262612}
 @media (prefers-reduced-motion:no-preference) {
   :where(.calender__root button) {transition:background-color .15s ease,color .15s ease,box-shadow .15s ease}
+}
+@media (prefers-reduced-motion:reduce) {
+  :where(.calender__control) {transition:none}
 }
 }`;
