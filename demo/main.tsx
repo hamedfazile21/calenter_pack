@@ -7,7 +7,7 @@ import "./style.css";
 const toggle = (enabled: boolean) => enabled ? ["On", "Off"] : ["Off", "On"];
 const options = {
   calendar: ["persian", "gregorian", "arabic"],
-  view: ["Dropdown", "Modal"], locale: ["English"], timeZone: ["Asia/Kabul", "Local", "UTC", "America/New_York"],
+  view: ["Dropdown", "Modal"], locale: ["Persian", "English", "Arabic", "Dari"], timeZone: ["Asia/Kabul", "Local", "UTC", "America/New_York"],
   value: ["Uncontrolled", "Empty", "2026-03-21"], defaultValue: ["Empty", "2026-03-21"],
   open: ["Uncontrolled", "Open", "Closed"], defaultOpen: toggle(true),
   allowFuture: toggle(true), minDate: ["None", "2000-01-01", "2020-01-01"],
@@ -38,7 +38,8 @@ function App() {
   };
   const props: CalenderProps = {
     calendar: s.calendar as Calendar,
-    locale: "en", view: s.view === "Modal" ? "modal" : "dropdown",
+    locale: s.locale === "Arabic" ? "ar" : s.locale === "Persian" ? "fa" : s.locale === "Dari" ? "fa-AF" : "en",
+    view: s.view === "Modal" ? "modal" : "dropdown",
     timeZone: s.timeZone === "Local" ? Intl.DateTimeFormat().resolvedOptions().timeZone : s.timeZone,
     value: s.value === "Uncontrolled" ? undefined : s.value === "Empty" ? null : s.value,
     defaultValue: s.defaultValue === "Empty" ? null : s.defaultValue,
@@ -55,7 +56,7 @@ function App() {
     classNamePrefix: s.classNamePrefix === "Default" ? undefined : s.classNamePrefix,
     id: s.id === "Automatic" ? undefined : s.id, name: s.name === "None" ? undefined : s.name,
     label: s.label === "None" ? undefined : s.label, title: s.title === "Default" ? undefined : s.title,
-    placeholder: s.placeholder === "Default" ? undefined : s.placeholder,
+    placeholder: "Select Date",
     inputProps: s.inputProps === "Default" ? undefined : { inputMode: "numeric" },
     inputRef: s.inputRef === "None" ? undefined : ref,
     onChange: value => log("onChange", value), onInputChange: text => log("onInputChange", text),

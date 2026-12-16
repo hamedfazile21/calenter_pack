@@ -1,6 +1,6 @@
 # Calender
 
-A React + TypeScript date picker with Persian (default), Gregorian, and Arabic (civil Hijri) calendars. It supports English (default) and Dari/Farsi (`fa` or `fa-AF`), Afghan month names for Persian, polished default styles, dropdown and modal views, and per-part customization. React 18 or 19 is required.
+A React + TypeScript date picker with Persian (default), Gregorian, and Arabic (civil Hijri) calendars. It supports Persian (`fa`, default), Dari (`fa-AF`), English (`en`), and Arabic (`ar`), Afghan month names for Persian, polished default styles, dropdown and modal views, and per-part customization. React 18 or 19 is required.
 
 ```tsx
 import { useState } from 'react';
@@ -15,7 +15,7 @@ export function App() {
       label="Date of birth"
       name="dateOfBirth"
       view="dropdown" // or "modal"
-      locale="en" // or "fa", "fa-AF"
+      locale="fa" // default; or "en", "fa-AF", "ar"
       calendar="persian" // or "gregorian", "arabic"
       clearable
       allowFuture={false} // Birth dates cannot be in the future
@@ -38,7 +38,7 @@ Use `value` + `onChange` for a controlled date or `defaultValue` for an uncontro
 | --- | --- |
 | `view` | `'dropdown'`; also `'modal'`. Clicking the input or calendar button opens it. |
 | `calendar` | `'persian'` (default), `'gregorian'`, or `'arabic'` (civil Hijri). Changes the input, month/year pickers, and day grid. Values and bounds remain Gregorian ISO strings. |
-| `locale` | `'en'`; also `'fa'` and `'fa-AF'`. Localizes labels, digits, and layout direction; the calendar system is controlled separately by `calendar`. |
+| `locale` | `'fa'` (Persian); also `'en'` (English), `'fa-AF'` (Dari), and `'ar'` (Arabic). Localizes labels, digits, and layout direction; the calendar system is controlled separately by `calendar`. |
 | `timeZone` | `'Asia/Kabul'`; determines today. |
 | `allowFuture` | `true`; set to `false` to disable dates after today in `timeZone`, including typed dates and month/year navigation. Explicit `minDate`, `maxDate`, and `isDateDisabled` restrictions still apply. |
 | `value`, `defaultValue`, `onChange` | Controlled/uncontrolled ISO date or `null`. |
@@ -54,7 +54,7 @@ Use `value` + `onChange` for a controlled date or `defaultValue` for an uncontro
 | `unstyle` | `false`; removes library CSS and all generated classes. Caller classes remain. |
 | `className`, `classNames`, `classNamePrefix` | Root class, per-part classes/callbacks, and additional prefixed hooks. |
 
-English uses Latin digits and left-to-right layout. Farsi and Dari use Persian digits and right-to-left layout. The calendar system is independent of language. Gregorian weeks start on Sunday; Persian and Arabic weeks start on Saturday. Switching calendars reformats a valid uncontrolled draft and keeps the same selected ISO date. Custom `label`, `title`, and `placeholder` text is supplied by the caller. When controlling `inputValue`, the caller owns the displayed text, including reformatting it on language or calendar changes.
+English uses Latin digits and left-to-right layout. Persian and Dari use Persian digits and right-to-left layout. Arabic uses Arabic-Indic digits and right-to-left layout. The calendar system is independent of language. Gregorian weeks start on Sunday; Persian and Arabic weeks start on Saturday. Switching calendars reformats a valid uncontrolled draft and keeps the same selected ISO date. Custom `label`, `title`, and `placeholder` text is supplied by the caller. When controlling `inputValue`, the caller owns the displayed text, including reformatting it on language or calendar changes.
 
 Click the month or year heading to replace the day grid with a month grid or a page of 12 years. The arrows browse years in month view and pages in year view. Choosing a month/year returns to the days without committing a date. The `monthSelect` and `yearSelect` styling hooks now refer to heading buttons. Grid choices respect `minDate` and `maxDate`; `isDateDisabled` continues to apply to individual days.
 

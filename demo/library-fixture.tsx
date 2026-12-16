@@ -21,10 +21,11 @@ export function LibraryFixture() {
         <option value="arabic">Arabic</option>
       </select>
       <label htmlFor="fixture-language">Language</label>
-        <select id="fixture-language" value={locale ?? "en"} onChange={(e) => setLocale(e.target.value as Locale)}>
+        <select id="fixture-language" value={locale ?? "fa"} onChange={(e) => setLocale(e.target.value as Locale)}>
           <option value="en">English</option>
           <option value="fa">Farsi</option>
           <option value="fa-AF">Dari</option>
+          <option value="ar">Arabic</option>
         </select>
       <button onClick={() => setUnstyle((v) => !v)}>Toggle unstyle</button>
       <button onClick={() => setDisabled((v) => !v)}>Toggle disabled</button>
@@ -69,7 +70,7 @@ export function LibraryFixture() {
         />
       </form>
       <output data-testid="value">{value ?? "null"}</output>
-      <Calender defaultOpen={false} label="Independent" name="independent" defaultValue="1996-05-15" allowFuture={allowFuture} />
+      <Calender locale={locale} defaultOpen={false} label="Independent" name="independent" defaultValue="1996-05-15" allowFuture={allowFuture} />
     </main>
   );
 }

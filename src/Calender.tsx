@@ -69,7 +69,7 @@ export type CalenderProps = {
   /** Start the uncontrolled popup open. @default true */
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
-  /** Display language and digits. @default "en" */
+  /** Display language and digits. @default "fa" */
   locale?: Locale;
   /** Calendar system. Arabic uses civil Hijri. @default "persian" */
   calendar?: Calendar;
@@ -105,7 +105,7 @@ export type CalenderProps = {
 export function Calender(p: CalenderProps) {
   const {
     view = "dropdown",
-    locale = "en",
+    locale = "fa",
     calendar = "persian",
     unstyle = false,
     classNamePrefix = "calender",

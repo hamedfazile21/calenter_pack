@@ -3,6 +3,7 @@ import { gregorian, parse } from "../demo/date";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
+  await page.getByRole("combobox", { name: "locale", exact: true }).selectOption("English");
 });
 test("opens the calendar over the settings without shifting them", async ({ page }) => {
   const panel = page.locator('[data-view="dropdown"]');

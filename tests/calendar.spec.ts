@@ -36,6 +36,7 @@ test("calendar conversions round-trip known dates, bounds, and Hijri year transi
 
 test("switching calendars preserves ISO value and supports localized input and bounds", async ({ page }) => {
   await page.goto("/?fixture");
+  await page.getByLabel("Language", { exact: true }).selectOption("en");
   const root = page.locator(".custom-root");
   const input = page.getByLabel("Appointment", { exact: true });
   const calendar = page.getByLabel("Calendar system");
@@ -80,6 +81,7 @@ test("switching calendars preserves ISO value and supports localized input and b
 
 test("Gregorian keyboard navigation crosses months and leap days", async ({ page }) => {
   await page.goto("/");
+  await page.getByRole("combobox", { name: "locale", exact: true }).selectOption("English");
   await page.getByRole("combobox", { name: "calendar", exact: true }).selectOption("gregorian");
   const input = page.getByRole("textbox");
   await input.fill("2024/02/28");

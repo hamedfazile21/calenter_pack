@@ -20,11 +20,16 @@ export const months = {
   ],
   fa: afghanMonths,
   "fa-AF": afghanMonths,
+  ar: [
+    "حمل", "ثور", "جوزاء", "سرطان", "أسد", "سنبلة",
+    "ميزان", "عقرب", "قوس", "جدي", "دلو", "حوت",
+  ],
 };
 export type Locale = keyof typeof months;
-export function digits(value: string | number, locale: Locale = "en") {
+export function digits(value: string | number, locale: Locale = "fa") {
   if (locale === "en") return normalize(String(value));
-  return String(value).replace(/\d/g, (d) => "۰۱۲۳۴۵۶۷۸۹"[Number(d)]!);
+  const numerals = locale === "ar" ? "٠١٢٣٤٥٦٧٨٩" : "۰۱۲۳۴۵۶۷۸۹";
+  return normalize(String(value)).replace(/\d/g, (d) => numerals[Number(d)]!);
 }
 export function normalize(value: string) {
   return value
@@ -52,7 +57,7 @@ export function today(timeZone = "Asia/Kabul"): Day {
     Number(parts.find((p) => p.type === type)!.value);
   return toJalaali(part("year"), part("month"), part("day"));
 }
-export function format(day: Day, locale: Locale = "en") {
+export function format(day: Day, locale: Locale = "fa") {
   return digits(
     `${day.jy}/${String(day.jm).padStart(2, "0")}/${String(day.jd).padStart(2, "0")}`,
     locale,

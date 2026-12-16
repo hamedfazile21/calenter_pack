@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/?fixture");
+  await page.getByLabel("Language", { exact: true }).selectOption("en");
 });
 test("dropdown opens on input click, respects bounds and disabled dates, selects ISO value", async ({
   page,
@@ -95,7 +96,7 @@ test("modal traps focus and closes with Escape", async ({ page }) => {
   await expect(page.getByLabel("Appointment", { exact: true })).toBeFocused();
 });
 
-test("English is the default and locale changes preserve the date with matching direction and digits", async ({ page }) => {
+test("English locale changes preserve the date with matching direction and digits", async ({ page }) => {
   const input = page.getByLabel("Appointment", { exact: true });
   const root = page.locator(".custom-root");
   await expect(root).toHaveAttribute("dir", "ltr");
@@ -190,6 +191,7 @@ test("future dates default to allowed and can be disabled for input and navigati
   // Kabul is already May 16 at this UTC instant.
   await page.clock.setFixedTime(new Date("1996-05-15T22:00:00Z"));
   await page.reload();
+  await page.getByLabel("Language", { exact: true }).selectOption("en");
   const input = page.getByLabel("Independent", { exact: true });
   const root = page.locator(".calender__root").last();
   const hidden = page.locator('input[name="independent"]');
