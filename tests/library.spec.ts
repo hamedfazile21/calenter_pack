@@ -104,7 +104,7 @@ test("English is the default and locale changes preserve the date with matching 
   await input.click();
   await expect(page.getByRole("dialog", { name: "Select date", exact: true })).toBeVisible();
   await expect(root.locator(".calender__weekday").first()).toHaveText("Sat");
-  await expect(root.locator(".calender__monthTitle")).toHaveText("Sawr 1375");
+  await expect(root.locator(".calender__monthTitle")).toHaveText("Sawr, 1375");
   await page.keyboard.press("ArrowRight");
   await expect(root.locator('[data-date="1996-05-16"]')).toBeFocused();
   await page.keyboard.press("Escape");
@@ -173,7 +173,7 @@ test("year paging and grid keyboard navigation work in English and Farsi", async
       await page.keyboard.press("ArrowRight");
       await expect(root.locator('[data-month="3"]')).toBeFocused();
       await page.keyboard.press("Enter");
-      await expect(root.locator(".calender__monthTitle")).toHaveText("Jawza 1363");
+      await expect(root.locator(".calender__monthTitle")).toHaveText("Jawza, 1363");
       await expect(root.locator("input[type=text]")).toHaveValue("1375/02/26");
     } else {
       await expect(root.getByRole("group", { name: "انتخاب سال", exact: true })).toBeVisible();

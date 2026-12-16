@@ -50,7 +50,7 @@ export function CalendarNavigation({
               aria-pressed={picker === "months"}
               onClick={() => togglePicker("months")}
             >
-              {monthName}
+              {monthName}{!rtl && ","}
             </button>{" "}
           </>
           
