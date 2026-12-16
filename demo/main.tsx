@@ -1,11 +1,12 @@
 import { useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Calender, type CalenderProps } from "../src";
+import { Calender, type Calendar, type CalenderProps } from "../src";
 import { LibraryFixture } from "./library-fixture";
 import "./style.css";
 
 const toggle = (enabled: boolean) => enabled ? ["On", "Off"] : ["Off", "On"];
 const options = {
+  calendar: ["persian", "gregorian", "arabic"],
   view: ["Dropdown", "Modal"], locale: ["English"], timeZone: ["Asia/Kabul", "Local", "UTC", "America/New_York"],
   value: ["Uncontrolled", "Empty", "2026-03-21"], defaultValue: ["Empty", "2026-03-21"],
   open: ["Uncontrolled", "Open", "Closed"], defaultOpen: toggle(true),
@@ -36,6 +37,7 @@ function App() {
     if (s[key] === "Log event") setEvent(key + "(" + JSON.stringify(value) + ")");
   };
   const props: CalenderProps = {
+    calendar: s.calendar as Calendar,
     locale: "en", view: s.view === "Modal" ? "modal" : "dropdown",
     timeZone: s.timeZone === "Local" ? Intl.DateTimeFormat().resolvedOptions().timeZone : s.timeZone,
     value: s.value === "Uncontrolled" ? undefined : s.value === "Empty" ? null : s.value,

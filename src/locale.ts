@@ -1,3 +1,4 @@
+import type { Calendar } from "./calendar.js";
 import type { Locale } from "./date.js";
 
 const en = {
@@ -42,6 +43,13 @@ const fa: typeof en = {
   invalid: "یک تاریخ شمسی معتبر و مجاز وارد کنید (سال/ماه/روز).",
   weekdays: ["ش", "ی", "د", "س", "چ", "پ", "ج"],
 };
-export function labels(locale: Locale) {
-  return locale === "en" ? en : fa;
+export function labels(locale: Locale, calendar: Calendar = "persian") {
+  const text = locale === "en" ? en : fa;
+  return {
+    ...text,
+    weekdays: calendar === "gregorian" ? [...text.weekdays.slice(1), text.weekdays[0]!] : text.weekdays,
+    invalid: calendar === "persian" ? text.invalid : locale === "en"
+      ? `Enter a valid, available ${calendar === "gregorian" ? "Gregorian" : "Hijri"} date (YYYY/MM/DD).`
+      : `یک تاریخ ${calendar === "gregorian" ? "میلادی" : "هجری قمری"} معتبر و مجاز وارد کنید (سال/ماه/روز).`,
+  };
 }

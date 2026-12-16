@@ -5,19 +5,9 @@ import type {
   ReactNode,
   Ref,
 } from "react";
-import {
-  d2j,
-  digits,
-  format,
-  gregorian,
-  j2d,
-  jalaaliMonthLength,
-  MIN_YEAR,
-  months,
-  parse,
-  parseISO,
-  today,
-} from "./date.js";
+import { digits, format } from "./date.js";
+import { getCalendar, MIN_DATE, MAX_DATE } from "./calendar.js";
+import type { Calendar } from "./calendar.js";
 import type { Day, Locale } from "./date.js";
 import { labels } from "./locale.js";
 import { CalendarNavigation } from "./components/CalendarNavigation.js";
@@ -69,7 +59,7 @@ export type CalenderProps = {
   value?: string | null;
   defaultValue?: string | null;
   onChange?: (value: string | null) => void;
-  /** Optional controlled Shamsi input text, including incomplete edits. */
+  /** Optional controlled input text in the selected calendar, including incomplete edits. */
   inputValue?: string;
   onInputChange?: (text: string) => void;
   onInvalid?: (text: string) => void;
@@ -81,6 +71,8 @@ export type CalenderProps = {
   onOpenChange?: (open: boolean) => void;
   /** Display language and digits. @default "en" */
   locale?: Locale;
+  /** Calendar system. Arabic uses civil Hijri. @default "persian" */
+  calendar?: Calendar;
   timeZone?: string;
   /** Allow dates after today in timeZone. Explicit date bounds still apply. @default true */
   allowFuture?: boolean;
@@ -114,6 +106,7 @@ export function Calender(p: CalenderProps) {
   const {
     view = "dropdown",
     locale = "en",
+    calendar = "persian",
     unstyle = false,
     classNamePrefix = "calender",
     disabled = false,
@@ -123,13 +116,17 @@ export function Calender(p: CalenderProps) {
     showToday = true,
     allowFuture = true,
   } = p;
-  const text = labels(locale);
+  const adapter = getCalendar(calendar);
+  const { toISO: gregorian, fromISO: parseISO, parse, today } = adapter;
+  const text = labels(locale, calendar);
   const rtl = locale !== "en";
   const previousLocale = useRef(locale);
+  const previousCalendar = useRef(calendar);
   const uid = useId();
   const id = p.id ?? uid;
   const [internalValue, setInternalValue] = useState(p.defaultValue ?? null);
   const value = p.value === undefined ? internalValue : p.value;
+  const previousValue = useRef(value);
   const lastEmitted = useRef<string | null | undefined>(undefined);
   const [draft, setDraft] = useState(() => {
     const d = parseISO(value);
@@ -139,11 +136,11 @@ export function Calender(p: CalenderProps) {
   const [internalOpen, setInternalOpen] = useState(p.defaultOpen ?? true);
   const isOpen = (p.open ?? internalOpen) && !disabled && !readOnly;
   const current = today(p.timeZone);
-  const min = p.minDate ? parseISO(p.minDate) : { jy: MIN_YEAR, jm: 1, jd: 1 };
-  const configuredMax = p.maxDate ? parseISO(p.maxDate) : { jy: 3177, jm: 12, jd: 29 };
+  const min = parseISO(p.minDate ?? MIN_DATE);
+  const configuredMax = parseISO(p.maxDate ?? MAX_DATE);
   if (!min || !configuredMax || gregorian(min) > gregorian(configuredMax))
     throw new RangeError(
-      "Calender: minDate and maxDate must be valid ISO dates in ascending order (Shamsi 1200–3177).",
+      "Calender: minDate and maxDate must be valid ISO dates in ascending order within the supported date range.",
     );
   const max = !allowFuture && gregorian(current) < gregorian(configuredMax)
     ? current
@@ -153,7 +150,10 @@ export function Calender(p: CalenderProps) {
   const clamp = (day: Day) =>
     gregorian(day) < minISO ? min : gregorian(day) > maxISO ? max : day;
   const selected = parse(raw);
-  const [month, setMonth] = useState<Day>(() => clamp(selected ?? current));
+  const [storedMonth, setMonth] = useState<Day>(() => clamp(selected ?? current));
+  const month = previousCalendar.current === calendar
+    ? storedMonth
+    : clamp(parseISO(getCalendar(previousCalendar.current).toISO(storedMonth)) ?? current);
   const [picker, setPicker] = useState<"days" | "months" | "years">("days");
   const [yearPage, setYearPage] = useState(
     () => Math.floor(month.jy / 12) * 12,
@@ -163,7 +163,7 @@ export function Calender(p: CalenderProps) {
   const panel = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
-  const names = months[locale];
+  const names = adapter.months(locale);
   const blocked = (day: Day) => {
     const iso = gregorian(day);
     return iso < minISO || iso > maxISO || !!p.isDateDisabled?.(iso);
@@ -225,21 +225,27 @@ export function Calender(p: CalenderProps) {
     }
   }
   useEffect(() => {
-    if (value !== lastEmitted.current) {
+    const presentationChanged = previousLocale.current !== locale || previousCalendar.current !== calendar;
+    const previousAdapter = getCalendar(previousCalendar.current);
+    if (previousValue.current !== value && value !== lastEmitted.current) {
       const day = parseISO(value);
       setDraft(day ? format(day, locale) : "");
-    }
-    lastEmitted.current = undefined;
-  }, [value]);
-  useEffect(() => {
-    if (previousLocale.current !== locale) {
+    } else if (presentationChanged) {
       setDraft((draft) => {
-        const day = parse(draft);
-        return day ? format(day, locale) : draft;
+        const day = previousAdapter.parse(draft);
+        const converted = day && parseISO(previousAdapter.toISO(day));
+        return converted ? format(converted, locale) : draft;
       });
-      previousLocale.current = locale;
     }
-  }, [locale]);
+    if (previousCalendar.current !== calendar) {
+      setMonth((day) => clamp(parseISO(previousAdapter.toISO(day)) ?? current));
+      setPicker("days");
+    }
+    previousValue.current = value;
+    previousLocale.current = locale;
+    previousCalendar.current = calendar;
+    lastEmitted.current = undefined;
+  }, [value, locale, calendar]);
   useEffect(() => {
     const el = dialog.current;
     if (isOpen && view === "modal" && el && !el.open) el.showModal();
@@ -270,7 +276,7 @@ export function Calender(p: CalenderProps) {
     document.addEventListener("pointerdown", outside);
     return () => document.removeEventListener("pointerdown", outside);
   });
-  const weekday = (day: Day) => (j2d(day.jy, day.jm, day.jd) + 2) % 7;
+  const weekday = (day: Day) => (adapter.toDayNumber(day) + 1 - adapter.weekStart + 7) % 7;
   function keyboard(event: KeyboardEvent<HTMLButtonElement>, day: Day) {
     const offsets: Record<string, number> = {
       ArrowLeft: rtl ? 1 : -1,
@@ -283,7 +289,7 @@ export function Calender(p: CalenderProps) {
     const offset = offsets[event.key];
     if (offset === undefined) return;
     event.preventDefault();
-    const next = d2j(j2d(day.jy, day.jm, day.jd) + offset);
+    const next = adapter.fromDayNumber(adapter.toDayNumber(day) + offset);
     if (blocked(next)) return;
     setMonth(next);
     requestAnimationFrame(() =>
@@ -292,7 +298,7 @@ export function Calender(p: CalenderProps) {
         ?.focus(),
     );
   }
-  const length = jalaaliMonthLength(month.jy, month.jm);
+  const length = adapter.monthLength(month.jy, month.jm);
   const days = Array.from({ length }, (_, i) => ({ ...month, jd: i + 1 }));
   const focused =
     days.find((d) => d.jd === month.jd && !blocked(d)) ??
@@ -512,6 +518,7 @@ export function Calender(p: CalenderProps) {
       className={cls("root")}
       dir={rtl ? "rtl" : "ltr"}
       lang={locale}
+      data-calendar={calendar}
       onKeyDown={(e) => {
         if (isOpen && e.key === "Escape") {
           e.preventDefault();

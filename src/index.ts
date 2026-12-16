@@ -6,3 +6,4 @@ export type {
   CalenderClassNames,
 } from "./Calender.js";
 export type { Locale } from "./date.js";
+export type { Calendar } from "./calendar.js";

@@ -1,10 +1,11 @@
 import { useState } from "react";
-import type { Locale } from "../src";
+import type { Calendar, Locale } from "../src";
 import { Calender } from "../src";
 
 /** Isolated integration fixture, opened by browser tests with ?fixture. */
 export function LibraryFixture() {
   const [value, setValue] = useState<string | null>("1996-05-15");
+  const [calendar, setCalendar] = useState<Calendar>("persian");
   const [locale, setLocale] = useState<Locale | undefined>(undefined);
   const [unstyle, setUnstyle] = useState(false);
   const [disabled, setDisabled] = useState(false);
@@ -13,6 +14,12 @@ export function LibraryFixture() {
   const [view, setView] = useState<"modal" | "dropdown">("dropdown");
   return (
     <main>
+      <label htmlFor="fixture-calendar">Calendar system</label>
+      <select id="fixture-calendar" value={calendar} onChange={(e) => setCalendar(e.target.value as Calendar)}>
+        <option value="persian">Persian</option>
+        <option value="gregorian">Gregorian</option>
+        <option value="arabic">Arabic</option>
+      </select>
       <label htmlFor="fixture-language">Language</label>
         <select id="fixture-language" value={locale ?? "en"} onChange={(e) => setLocale(e.target.value as Locale)}>
           <option value="en">English</option>
@@ -39,6 +46,7 @@ export function LibraryFixture() {
       <form onSubmit={(e) => e.preventDefault()}>
         <Calender
           defaultOpen={false}
+          calendar={calendar}
           locale={locale}
           value={value}
           onChange={setValue}
