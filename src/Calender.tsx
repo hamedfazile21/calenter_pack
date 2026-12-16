@@ -12,7 +12,7 @@ import type { Day, Locale } from "./date.js";
 import { labels } from "./locale.js";
 import { CalendarNavigation } from "./components/CalendarNavigation.js";
 import { CalendarIcon, ClearIcon } from "./components/icons.js";
-import { defaultStyles } from "./styles.js";
+import { defaultStyles, layoutStyles } from "./styles.js";
 
 export type CalenderPart =
   | "root"
@@ -87,7 +87,7 @@ export type CalenderProps = {
   clearable?: boolean;
   closeOnSelect?: boolean;
   showToday?: boolean;
-  /** Remove the default styles and classes. @default false */
+  /** Remove default appearance while retaining layout, positioning, and styling hooks. @default false */
   unstyle?: boolean;
   className?: string;
   classNamePrefix?: string;
@@ -182,9 +182,8 @@ export function Calender(p: CalenderProps) {
     };
     return (
       [
-        !unstyle && `calender__${part}`,
-        !unstyle &&
-          classNamePrefix !== "calender" &&
+        `calender__${part}`,
+        classNamePrefix !== "calender" &&
           `${classNamePrefix}__${part}`,
         typeof custom === "function" ? custom(full) : custom,
         part === "root" && p.className,
@@ -520,6 +519,7 @@ export function Calender(p: CalenderProps) {
       dir={rtl ? "rtl" : "ltr"}
       lang={locale}
       data-calendar={calendar}
+      data-unstyled={unstyle}
       onKeyDown={(e) => {
         if (isOpen && e.key === "Escape") {
           e.preventDefault();
@@ -528,7 +528,7 @@ export function Calender(p: CalenderProps) {
         }
       }}
     >
-      {!unstyle && <style>{defaultStyles}</style>}
+      <style>{layoutStyles}{!unstyle && defaultStyles}</style>
       {p.label && (
         <label className={cls("label")} htmlFor={id}>
           {p.label}

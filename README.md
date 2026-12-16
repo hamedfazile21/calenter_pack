@@ -51,7 +51,7 @@ Use `value` + `onChange` for a controlled date or `defaultValue` for an uncontro
 | `closeOnSelect`, `showToday` | Both `true`. |
 | `id`, `name`, `label`, `placeholder`, `title` | Input identity, form field, visible label, placeholder, and dialog title. |
 | `inputRef`, `inputProps` | Input ref and additional native attributes/events, including ARIA attributes. |
-| `unstyle` | `false`; removes library CSS and all generated classes. Caller classes remain. |
+| `unstyle` | `false`; removes default colors, typography, borders, shadows, and hover/active effects. Layout, dropdown/modal positioning, sizing, and all generated and caller classes remain. |
 | `className`, `classNames`, `classNamePrefix` | Root class, per-part classes/callbacks, and additional prefixed hooks. |
 
 English uses Latin digits and left-to-right layout. Persian and Dari use Persian digits and right-to-left layout. Arabic uses Arabic-Indic digits and right-to-left layout. The calendar system is independent of language. Gregorian weeks start on Sunday; Persian and Arabic weeks start on Saturday. Switching calendars reformats a valid uncontrolled draft and keeps the same selected ISO date. Custom `label`, `title`, and `placeholder` text is supplied by the caller. When controlling `inputValue`, the caller owns the displayed text, including reformatting it on language or calendar changes.
@@ -87,28 +87,23 @@ Days expose `data-date`, `data-selected`, and `data-today`; panels expose `data-
 
 Tailwind classes are forwarded unchanged. Keep complete utility strings in files scanned by your Tailwind setup. When keeping defaults, declare the `calender` layer before your utility layer in the application's CSS (for example `@layer calender, theme, base, components, utilities;` before Tailwind's import). Unlayered custom CSS also overrides the defaults.
 
-For complete control, `unstyle` removes default layout as well as decoration, including dropdown positioning and day-grid layout. Supply these through your own CSS or utilities:
+`unstyle` removes the default appearance while preserving the calendar's structure: dropdown positioning, modal centering, navigation, spacing, sizing, and day/month/year grids. Default and prefixed classes stay available alongside caller classes, so you can supply your own colors, typography, borders, and state styles:
 
 ```tsx
 <Calender
   unstyle
   classNames={{
-    root: 'relative text-slate-900',
-    control: 'flex rounded-lg border bg-white',
-    input: 'min-w-0 flex-1 bg-transparent p-3',
-    trigger: 'p-3',
-    panel: 'absolute end-0 top-full z-50 mt-2 w-80 max-w-[calc(100vw-24px)] rounded-xl border bg-white p-4 shadow-xl',
-    header: 'flex items-center justify-between',
-    navigation: 'flex items-center gap-2',
-    weekdays: 'grid grid-cols-7 text-center',
-    days: 'grid grid-cols-7 gap-1',
+    root: 'font-sans text-slate-900',
+    control: 'rounded-lg border border-slate-300 bg-white',
+    input: 'border-0 bg-transparent',
+    panel: 'rounded-xl border border-slate-200 bg-white shadow-xl',
     day: ({ isSelected, isDisabled }) =>
-      `h-10 rounded-lg ${isSelected ? 'bg-indigo-600 text-white' : 'hover:bg-indigo-50'} ${isDisabled ? 'opacity-30' : ''}`,
+      `rounded-full border-0 ${isSelected ? 'bg-indigo-600 text-white' : 'bg-transparent hover:bg-indigo-50'} ${isDisabled ? 'opacity-30' : ''}`,
   }}
 />
 ```
 
-This example styles the dropdown. For an unstyled modal, give `panel` centered dialog styles instead. Native browser styles still apply when unstyled. Modal mode uses native `<dialog>` for focus containment; dropdown mode stays in normal document flow, is positioned below the input, and can be clipped by an ancestor with `overflow: hidden`. Escape closes either view; outside click closes the dropdown. Arrow keys move through dates following the locale’s layout direction, Home/End move within the week, and Enter selects.
+The same appearance classes work with dropdown and modal views. Native browser styles and focus indicators still apply when unstyled. Styled and unstyled instances can coexist without sharing the default appearance. Modal mode uses native `<dialog>` for focus containment; dropdown mode is positioned below the input and can be clipped by an ancestor with `overflow: hidden`. Escape closes either view; outside click closes the dropdown. Arrow keys move through dates following the locale’s layout direction, Home/End move within the week, and Enter selects.
 
 ## Development
 

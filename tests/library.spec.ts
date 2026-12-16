@@ -47,20 +47,75 @@ test("controlled invalid draft remains visible and cannot submit a stale date", 
   await expect(input).toHaveValue("");
   await expect(page.getByTestId("value")).toHaveText("null");
 });
-test("unstyle removes all default classes and styles but keeps caller classes", async ({
-  page,
-}) => {
+test("unstyle preserves dropdown layout and classes while isolating appearance from styled instances", async ({ page }) => {
+  await page.addStyleTag({ content: 'main { font-family: monospace; color: rgb(117, 29, 91); }' });
   await page.getByRole("button", { name: "Toggle unstyle" }).click();
   await page.getByLabel("Appointment", { exact: true }).click();
   const root = page.locator(".custom-root");
-  await expect(root.locator("style")).toHaveCount(0);
-  await expect(root.locator('[class*="calender__"]')).toHaveCount(0);
-  await expect(root).toHaveClass("custom-root");
-  await expect(root.locator(".custom-selected")).toHaveAttribute(
-    "data-date",
-    "1996-05-15",
-  );
-  await expect(root.locator(".custom-input")).toBeVisible();
+  const panel = root.getByRole("dialog");
+  await expect(root).toHaveClass("calender__root custom-root");
+  await expect(root).toHaveAttribute("data-unstyled", "true");
+  await expect(root.locator(".custom-input")).toHaveClass("calender__input custom-input");
+  await expect(panel).toHaveCSS("position", "absolute");
+  await expect(root.locator(".calender__days")).toHaveCSS("display", "grid");
+  const columns = await root.locator(".calender__days").evaluate(el => getComputedStyle(el).gridTemplateColumns.split(" ").length);
+  expect(columns).toBe(7);
+  const controlBox = (await root.locator(".calender__control").boundingBox())!;
+  const panelBox = (await panel.boundingBox())!;
+  expect(panelBox.y).toBeGreaterThanOrEqual(controlBox.y + controlBox.height);
+  await expect(root).toHaveCSS("font-family", "monospace");
+  await expect(root).toHaveCSS("color", "rgb(117, 29, 91)");
+  await expect(panel).toHaveCSS("box-shadow", "none");
+  const selected = root.locator(".custom-selected");
+  const ordinary = root.locator('[data-date="1996-05-16"]');
+  await expect(selected).toHaveAttribute("data-date", "1996-05-15");
+  await expect(selected).toHaveCSS("box-shadow", "none");
+  const background = await ordinary.evaluate(el => getComputedStyle(el).backgroundColor);
+  await expect(selected).toHaveCSS("background-color", background);
+  await ordinary.hover();
+  await expect(ordinary).toHaveCSS("background-color", background);
+  await expect(ordinary).toHaveCSS("box-shadow", "none");
+  const month = root.locator(".calender__monthSelect");
+  const color = await month.evaluate(el => getComputedStyle(el).color);
+  await month.click();
+  await expect(month).toHaveCSS("color", color);
+  const months = root.locator(".calender__months");
+  await expect(months).toHaveCSS("display", "grid");
+  expect(await months.evaluate(el => getComputedStyle(el).gridTemplateColumns.split(" ").length)).toBe(3);
+  await expect(root.locator('[data-month="2"]')).toHaveCSS("box-shadow", "none");
+  await root.locator('[data-month="2"]').click();
+  await root.locator('[data-date="1996-05-15"]').focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(root.locator('[data-date="1996-05-16"]')).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page.getByTestId("value")).toHaveText("1996-05-16");
+  // A second styled calendar keeps its appearance on the same page.
+  await page.getByLabel("Independent", { exact: true }).click();
+  const styled = page.locator(".calender__root").last();
+  await expect(styled.locator('[data-selected="true"]')).toHaveCSS("background-color", "rgb(0, 123, 255)");
+  await expect(styled.getByRole("dialog")).not.toHaveCSS("box-shadow", "none");
+});
+
+test("unstyled modal retains centering, focus containment, and dismissal", async ({ page }) => {
+  await page.getByRole("button", { name: "Toggle unstyle" }).click();
+  await page.getByRole("button", { name: "Toggle view" }).click();
+  const input = page.getByLabel("Appointment", { exact: true });
+  await input.click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  await expect(dialog).toHaveAttribute("data-view", "modal");
+  const box = (await dialog.boundingBox())!;
+  const viewport = page.viewportSize()!;
+  expect(Math.abs(box.x + box.width / 2 - viewport.width / 2)).toBeLessThan(1);
+  expect(Math.abs(box.y + box.height / 2 - viewport.height / 2)).toBeLessThan(1);
+  await expect(dialog).toHaveCSS("box-shadow", "none");
+  for (let i = 0; i < 10; i++) {
+    await page.keyboard.press("Tab");
+    expect(await dialog.evaluate(el => el.contains(document.activeElement))).toBe(true);
+  }
+  await page.keyboard.press("Escape");
+  await expect(dialog).not.toBeVisible();
+  await expect(input).toBeFocused();
 });
 test("outside click and Escape dismiss dropdown; disabled and readonly prevent opening", async ({
   page,
