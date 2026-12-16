@@ -11,6 +11,7 @@ import type { Calendar } from "./calendar.js";
 import type { Day, Locale } from "./date.js";
 import { labels } from "./locale.js";
 import { CalendarNavigation } from "./components/CalendarNavigation.js";
+import { CalendarIcon, ClearIcon } from "./components/icons.js";
 import { defaultStyles } from "./styles.js";
 
 export type CalenderPart =
@@ -604,7 +605,7 @@ export function Calender(p: CalenderProps) {
             disabled={disabled || readOnly}
             onClick={() => choose(null)}
           >
-            ×
+            <ClearIcon className={cls("icon")} />
           </button>
         )}
         <button
@@ -617,19 +618,7 @@ export function Calender(p: CalenderProps) {
           disabled={disabled || readOnly}
           onClick={() => setOpen(!isOpen)}
         >
-          <svg
-            className={cls("icon")}
-            width="20"
-            height="20"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            aria-hidden="true"
-          >
-            <rect x="3" y="5" width="18" height="16" rx="3" />
-            <path d="M7 3v4M17 3v4M3 11h18M7 15h2m3 0h2m3 0h1M7 18h2m3 0h2" />
-          </svg>
+          <CalendarIcon className={cls("icon")} />
         </button>
       </div>
       {view === "modal" ? (

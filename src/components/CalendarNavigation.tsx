@@ -1,4 +1,5 @@
 import type { CalenderPart } from "../Calender.js";
+import { ChevronLeftIcon, ChevronRightIcon } from "./icons.js";
 
 type Props = {
   cls: (part: CalenderPart) => string | undefined;
@@ -15,20 +16,12 @@ type Props = {
   togglePicker: (picker: "months" | "years") => void;
 };
 
-function Chevron({ right }: { right: boolean }) {
-  return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none"
-      stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"
-      strokeLinejoin="round" aria-hidden="true">
-      <path d={right ? "m9 6 6 6-6 6" : "m15 6-6 6 6 6"} />
-    </svg>
-  );
-}
-
 export function CalendarNavigation({
   cls, rtl, monthName, year, picker, text, previousLabel, nextLabel,
   previousDisabled, nextDisabled, move, togglePicker,
 }: Props) {
+  const PreviousIcon = rtl ? ChevronRightIcon : ChevronLeftIcon;
+  const NextIcon = rtl ? ChevronLeftIcon : ChevronRightIcon;
   return (
       <div className={cls("navigation")}>
         <button
@@ -38,7 +31,7 @@ export function CalendarNavigation({
           disabled={previousDisabled}
           onClick={() => move(-1)}
         >
-          <Chevron right={rtl} />
+          <PreviousIcon width="16" height="16" />
         </button>
         <p className={cls("monthTitle")} aria-live="polite">
           
@@ -71,7 +64,7 @@ export function CalendarNavigation({
           disabled={nextDisabled}
           onClick={() => move(1)}
         >
-          <Chevron right={!rtl} />
+          <NextIcon width="16" height="16" />
         </button>
       </div>
   );
