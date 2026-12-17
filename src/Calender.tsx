@@ -2,7 +2,6 @@ import { useEffect, useId, useRef, useState } from "react";
 import type {
   ComponentPropsWithoutRef,
   KeyboardEvent,
-  ReactNode,
   Ref,
 } from "react";
 import { digits, format } from "./date.js";
@@ -16,7 +15,6 @@ import { defaultStyles, layoutStyles } from "./styles.js";
 
 export type CalenderPart =
   | "root"
-  | "label"
   | "control"
   | "input"
   | "trigger"
@@ -94,7 +92,6 @@ export type CalenderProps = {
   classNames?: CalenderClassNames;
   id?: string;
   name?: string;
-  label?: ReactNode;
   placeholder?: string;
   title?: string;
   inputRef?: Ref<HTMLInputElement>;
@@ -529,11 +526,6 @@ export function Calender(p: CalenderProps) {
       }}
     >
       <style>{layoutStyles}{!unstyle && defaultStyles}</style>
-      {p.label && (
-        <label className={cls("label")} htmlFor={id}>
-          {p.label}
-        </label>
-      )}
       <div className={cls("control")} data-invalid={invalid}>
         <input
           {...p.inputProps}
@@ -555,9 +547,7 @@ export function Calender(p: CalenderProps) {
           disabled={disabled}
           readOnly={readOnly}
           required={p.required}
-          aria-label={
-            p.inputProps?.["aria-label"] ?? (p.label ? undefined : text.date)
-          }
+          aria-label={p.inputProps?.["aria-label"] ?? text.date}
           aria-invalid={p.inputProps?.["aria-invalid"] ?? invalid}
           aria-haspopup="dialog"
           aria-expanded={isOpen}

@@ -12,7 +12,6 @@ export function App() {
     <Calender
       value={date}
       onChange={setDate}
-      label="Date of birth"
       name="dateOfBirth"
       view="dropdown" // or "modal"
       locale="fa" // default; or "en", "fa-AF", "ar"
@@ -49,12 +48,12 @@ Use `value` + `onChange` for a controlled date or `defaultValue` for an uncontro
 | `disabled`, `readOnly`, `required` | Standard input behavior; disabled/readonly prevent opening. |
 | `clearable` | `true`; show a clear button when a value is present. |
 | `closeOnSelect`, `showToday` | Both `true`. |
-| `id`, `name`, `label`, `placeholder`, `title` | Input identity, form field, visible label, placeholder, and dialog title. |
+| `id`, `name`, `placeholder`, `title` | Input identity, form field, placeholder, and dialog title. |
 | `inputRef`, `inputProps` | Input ref and additional native attributes/events, including ARIA attributes. |
 | `unstyle` | `false`; removes default colors, typography, borders, shadows, and hover/active effects. Layout, dropdown/modal positioning, sizing, and all generated and caller classes remain. |
 | `className`, `classNames`, `classNamePrefix` | Root class, per-part classes/callbacks, and additional prefixed hooks. |
 
-English uses Latin digits and left-to-right layout. Persian and Dari use Persian digits and right-to-left layout. Arabic uses Arabic-Indic digits and right-to-left layout. The calendar system is independent of language. Gregorian weeks start on Sunday; Persian and Arabic weeks start on Saturday. Switching calendars reformats a valid uncontrolled draft and keeps the same selected ISO date. Custom `label`, `title`, and `placeholder` text is supplied by the caller. When controlling `inputValue`, the caller owns the displayed text, including reformatting it on language or calendar changes.
+English uses Latin digits and left-to-right layout. Persian and Dari use Persian digits and right-to-left layout. Arabic uses Arabic-Indic digits and right-to-left layout. The calendar system is independent of language. Gregorian weeks start on Sunday; Persian and Arabic weeks start on Saturday. Switching calendars reformats a valid uncontrolled draft and keeps the same selected ISO date. Custom `title` and `placeholder` text is supplied by the caller. When controlling `inputValue`, the caller owns the displayed text, including reformatting it on language or calendar changes.
 
 Click the month or year heading to replace the day grid with a month grid or a page of 12 years. The arrows browse years in month view and pages in year view. Choosing a month/year returns to the days without committing a date. The `monthSelect` and `yearSelect` styling hooks now refer to heading buttons. Grid choices respect `minDate` and `maxDate`; `isDateDisabled` continues to apply to individual days.
 
@@ -65,7 +64,7 @@ Each visual part has a stable `calender__PART` class. `classNames` accepts strin
 Available parts:
 
 ```text
-root label control input trigger icon clear panel header title close
+root control input trigger icon clear panel header title close
 navigation previous next monthSelect yearSelect option monthTitle
 weekdays weekday days emptyDay day footer today hint
 months years monthOption yearOption

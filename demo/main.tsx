@@ -8,7 +8,6 @@ const defaults = {
   calendar: "persian" as Calendar,
   locale: "fa" as Locale,
   view: "dropdown" as "dropdown" | "modal",
-  label: "",
   placeholder: "",
   className: "violet",
   clearable: true,
@@ -82,9 +81,6 @@ function App() {
               <option value="dropdown">Dropdown</option>
               <option value="modal">Modal</option>
             </select>
-          </label>
-          <label>label
-            <input placeholder="None" value={settings.label} onChange={e => update({ label: e.target.value })} />
           </label>
           <label>placeholder
             <input placeholder="Locale default" value={settings.placeholder} onChange={e => update({ placeholder: e.target.value })} />

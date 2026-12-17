@@ -8,10 +8,6 @@ export const layoutStyles = `@layer calender {
 :where(.calender__root *) {
   box-sizing:border-box;
 }
-:where(.calender__label) {
-  display:block;
-  margin-bottom:8px;
-}
 :where(.calender__control) {
   display:flex;
   align-items:center;
@@ -152,10 +148,6 @@ export const defaultStyles = `@layer calender {
   font:14px/1.5 "Segoe UI",Arial,sans-serif;
   color:#111;
   -webkit-font-smoothing:antialiased;
-}
-:where(.calender__root:not([data-unstyled="true"]) .calender__label) {
-  font-weight:500;
-  color:#334155;
 }
 :where(.calender__root:not([data-unstyled="true"]) .calender__control) {
   border:1px solid var(--calender-border);

@@ -51,7 +51,7 @@ export function LibraryFixture() {
           locale={locale}
           value={value}
           onChange={setValue}
-          label="Appointment"
+          inputProps={{ "aria-label": "Appointment" }}
           name="appointment"
           minDate="1996-05-10"
           maxDate="1996-05-19"
@@ -70,7 +70,7 @@ export function LibraryFixture() {
         />
       </form>
       <output data-testid="value">{value ?? "null"}</output>
-      <Calender locale={locale} defaultOpen={false} label="Independent" name="independent" defaultValue="1996-05-15" allowFuture={allowFuture} />
+      <Calender locale={locale} defaultOpen={false} inputProps={{ "aria-label": "Independent" }} name="independent" defaultValue="1996-05-15" allowFuture={allowFuture} />
     </main>
   );
 }

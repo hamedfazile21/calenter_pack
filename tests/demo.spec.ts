@@ -49,7 +49,7 @@ test("switching to modal waits for the user to open it", async ({ page }) => {
   await page.getByRole("button", { name: "Open calendar" }).click();
   await expect(dialog).toBeVisible();
   await page.keyboard.press("Escape");
-  await page.getByRole("textbox", { name: "label", exact: true }).fill("Appointment");
+  await page.getByRole("textbox", { name: "placeholder", exact: true }).fill("Choose a date");
   await expect(dialog).toHaveCount(0);
 });
 
