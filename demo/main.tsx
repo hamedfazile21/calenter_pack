@@ -21,6 +21,8 @@ const defaults = {
   placeholder: "",
   theme: "light" as CalenderTheme,
   accent: "violet" as keyof typeof accents,
+  showMonth: true,
+  showYear: true,
   clearable: true,
   allowFuture: true,
   disabled: false,
@@ -28,7 +30,7 @@ const defaults = {
   unstyle: false,
 };
 
-const switches = ["clearable", "allowFuture", "disabled", "readOnly", "unstyle"] as const;
+const switches = ["showMonth", "showYear", "clearable", "allowFuture", "disabled", "readOnly", "unstyle"] as const;
 
 function App() {
   const [settings, setSettings] = useState(defaults);

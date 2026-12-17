@@ -42,6 +42,7 @@ Use `value` + `onChange` for a controlled date or `defaultValue` for an uncontro
 | `view` | `'dropdown'`; also `'modal'`. Clicking the input or calendar button opens it. |
 | `calendar` | `'persian'` (default), `'gregorian'`, or `'arabic'` (civil Hijri). Changes the input, month/year pickers, and day grid. Determines the calendar used for the returned date. |
 | `type` | `'input'` (default) opens the popup from an editable field. `'button'` shows a date or placeholder button. `'calender'` always displays the calendar inline without a trigger. |
+| `showMonth`, `showYear` | Both default to `true`. Set either to `false` to hide its heading and picker. The previous and next arrows remain available. |
 | `theme` | `'light'` (default), `'dark'`, or `'system'`. |
 | `colors` | Optional per-mode color overrides of type `CalenderColors`. |
 | `locale` | Language tag such as `fa` (default), `fa-AF`, `ps-AF`, `en`, or `ar`. |

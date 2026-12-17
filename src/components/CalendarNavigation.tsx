@@ -5,8 +5,8 @@ type Props = {
   cls: (part: CalenderPart) => string | undefined;
   rtl: boolean;
   comma: boolean;
-  monthName: string;
-  year: string;
+  monthName: string | null;
+  year: string | null;
   picker: "days" | "months" | "years";
   text: { month: string; year: string };
   previousLabel: string;
@@ -34,30 +34,33 @@ export function CalendarNavigation({
         >
           <PreviousIcon width="16" height="16" />
         </button>
-        <p className={cls("monthTitle")} aria-live="polite">
-          
-          <>
-            <button
-              type="button"
-              className={cls("monthSelect")}
-              aria-label={`${text.month}: ${monthName}`}
-              aria-pressed={picker === "months"}
-              onClick={() => togglePicker("months")}
-            >
-              {monthName}{comma && ","}
-            </button>{" "}
-          </>
-          
-          <button
-            type="button"
-            className={cls("yearSelect")}
-            aria-label={`${text.year}: ${year}`}
-            aria-pressed={picker === "years"}
-            onClick={() => togglePicker("years")}
-          >
-            {year}
-          </button>
-        </p>
+        {(monthName || year) && (
+          <p className={cls("monthTitle")} aria-live="polite">
+            {monthName && (
+              <button
+                type="button"
+                className={cls("monthSelect")}
+                aria-label={`${text.month}: ${monthName}`}
+                aria-pressed={picker === "months"}
+                onClick={() => togglePicker("months")}
+              >
+                {monthName}{comma && year && ","}
+              </button>
+            )}
+            {monthName && year && " "}
+            {year && (
+              <button
+                type="button"
+                className={cls("yearSelect")}
+                aria-label={`${text.year}: ${year}`}
+                aria-pressed={picker === "years"}
+                onClick={() => togglePicker("years")}
+              >
+                {year}
+              </button>
+            )}
+          </p>
+        )}
         <button
           type="button"
           className={cls("next")}

@@ -129,3 +129,30 @@ test("button opens dropdown and modal, shows the date and restores focus", async
     await expect(trigger).toHaveText("Select date");
   }
 });
+
+test("month and year headings can be hidden independently", async ({ page }) => {
+  await page.getByRole("combobox", { name: "type" }).selectOption("calender");
+  const month = page.locator(".calender__monthSelect");
+  const year = page.locator(".calender__yearSelect");
+  const showMonth = page.getByRole("switch", { name: "showMonth" });
+  const showYear = page.getByRole("switch", { name: "showYear" });
+  await expect(month).toBeVisible();
+  await expect(year).toBeVisible();
+  await year.click();
+  await showYear.click();
+  await expect(year).toHaveCount(0);
+  await expect(month).not.toContainText(",");
+  await expect(page.locator(".calender__days")).toBeVisible();
+  await month.click();
+  await showMonth.click();
+  await expect(page.locator(".calender__monthTitle")).toHaveCount(0);
+  const first = page.locator("[data-date]").first();
+  const before = await first.getAttribute("data-date");
+  await page.getByRole("button", { name: "Next month" }).click();
+  await expect(first).not.toHaveAttribute("data-date", before!);
+  await showYear.click();
+  await expect(year).toBeVisible();
+  await expect(month).toHaveCount(0);
+  await showMonth.click();
+  await expect(month).toContainText(",");
+});

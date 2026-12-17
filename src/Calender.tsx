@@ -96,6 +96,10 @@ export type CalenderProps = {
   /** Show a clear button when a value is present. @default true */
   clearable?: boolean;
   closeOnSelect?: boolean;
+  /** Show the month heading and picker. @default true */
+  showMonth?: boolean;
+  /** Show the year heading and picker. @default true */
+  showYear?: boolean;
   showToday?: boolean;
   /** Remove default appearance while retaining layout, positioning, and styling hooks. @default false */
   unstyle?: boolean;
@@ -128,7 +132,8 @@ export function Calender(p: CalenderProps) {
     readOnly = false,
     closeOnSelect = true,
     clearable = true,
-    showToday = true,
+    showMonth = true,
+    showYear = true,
     allowFuture = true,
   } = p;
   const adapter = getCalendar(calendar);
@@ -176,6 +181,10 @@ export function Calender(p: CalenderProps) {
     ? storedMonth
     : clamp(parseISO(getCalendar(previousCalendar.current).toISO(storedMonth)) ?? current);
   const [picker, setPicker] = useState<"days" | "months" | "years">("days");
+  useEffect(() => {
+    if ((picker === "months" && !showMonth) || (picker === "years" && !showYear))
+      setPicker("days");
+  }, [picker, showMonth, showYear]);
   const [yearPage, setYearPage] = useState(
     () => Math.floor(month.jy / 12) * 12,
   );
@@ -415,8 +424,8 @@ export function Calender(p: CalenderProps) {
         cls={cls}
         rtl={rtl}
         comma={!rtl && defaults.lang.split("-")[0] === "en"}
-        monthName={names[month.jm - 1]!}
-        year={digits(month.jy)}
+        monthName={showMonth ? names[month.jm - 1]! : null}
+        year={showYear ? digits(month.jy) : null}
         picker={picker}
         text={text}
         previousLabel={previousLabel}
