@@ -1,10 +1,12 @@
 import { useState } from "react";
 import type { Calendar, Locale } from "../src";
 import { Calender } from "../src";
+import { getCalendar } from "../src/calendar";
+import { format } from "../src/date";
 
 /** Isolated integration fixture, opened by browser tests with ?fixture. */
 export function LibraryFixture() {
-  const [value, setValue] = useState<string | null>("1996-05-15");
+  const [value, setValue] = useState<string | null>("1375-02-26");
   const [calendar, setCalendar] = useState<Calendar>("persian");
   const [locale, setLocale] = useState<Locale | undefined>(undefined);
   const [unstyle, setUnstyle] = useState(false);
@@ -12,10 +14,24 @@ export function LibraryFixture() {
   const [readOnly, setReadOnly] = useState(false);
   const [allowFuture, setAllowFuture] = useState<boolean | undefined>(undefined);
   const [view, setView] = useState<"modal" | "dropdown">("dropdown");
+  function externalDate(iso: string) {
+    return format(getCalendar(calendar).fromISO(iso)!, "en").replaceAll("/", "-");
+  }
+
+  function changeCalendar(next: Calendar) {
+    const from = getCalendar(calendar);
+    const day = value && from.parse(value);
+    if (day) {
+      const converted = getCalendar(next).fromDayNumber(from.toDayNumber(day));
+      setValue(format(converted, "en").replaceAll("/", "-"));
+    }
+    setCalendar(next);
+  }
+
   return (
     <main>
       <label htmlFor="fixture-calendar">Calendar system</label>
-      <select id="fixture-calendar" value={calendar} onChange={(e) => setCalendar(e.target.value as Calendar)}>
+      <select id="fixture-calendar" value={calendar} onChange={(e) => changeCalendar(e.target.value as Calendar)}>
         <option value="persian">Persian</option>
         <option value="gregorian">Gregorian</option>
         <option value="arabic">Arabic</option>
@@ -38,7 +54,7 @@ export function LibraryFixture() {
       </button>
       <button
         onClick={() =>
-          setValue((v) => (v === "1996-05-16" ? "1996-05-15" : "1996-05-16"))
+          setValue((v) => (v === externalDate("1996-05-16") ? externalDate("1996-05-15") : externalDate("1996-05-16")))
         }
       >
         External value
@@ -72,7 +88,7 @@ export function LibraryFixture() {
         />
       </form>
       <output data-testid="value">{value ?? "null"}</output>
-      <Calender locale={locale} defaultOpen={false} inputProps={{ "aria-label": "Independent" }} name="independent" defaultValue="1996-05-15" allowFuture={allowFuture} />
+      <Calender locale={locale} defaultOpen={false} inputProps={{ "aria-label": "Independent" }} name="independent" defaultValue="1375-02-26" allowFuture={allowFuture} />
     </main>
   );
 }

@@ -34,7 +34,7 @@ test("calendar conversions round-trip known dates, bounds, and Hijri year transi
   }
 });
 
-test("switching calendars preserves ISO value and supports localized input and bounds", async ({ page }) => {
+test("switching calendars preserves the selected day and supports localized input and bounds", async ({ page }) => {
   await page.goto("/?fixture");
   await page.getByLabel("Language", { exact: true }).selectOption("en");
   const root = page.locator(".custom-root");
@@ -50,7 +50,7 @@ test("switching calendars preserves ISO value and supports localized input and b
   ]) {
     await calendar.selectOption(system!);
     await expect(input).toHaveValue(draft!);
-    await expect(hidden).toHaveValue("1996-05-15");
+    await expect(hidden).toHaveValue(draft!.replaceAll("/", "-"));
     await input.click();
     await expect(root.locator(".calender__monthTitle")).toHaveText(heading!);
     await expect(root.locator(".calender__weekday").first()).toHaveText(firstWeekday!);
@@ -60,6 +60,7 @@ test("switching calendars preserves ISO value and supports localized input and b
   await calendar.selectOption("gregorian");
   await input.fill("1996/05/16");
   await expect(hidden).toHaveValue("1996-05-16");
+  await expect(page.getByTestId("value")).toHaveText("1996-05-16");
   await input.fill("1996/02/30");
   await expect(input).toHaveAttribute("aria-invalid", "true");
   await expect(hidden).toHaveValue("");
@@ -72,7 +73,8 @@ test("switching calendars preserves ISO value and supports localized input and b
   await root.locator(".calender__monthSelect").click();
   await root.locator('[data-month="12"]').click();
   await root.locator('[data-date="1996-05-16"]').click();
-  await expect(hidden).toHaveValue("1996-05-16");
+  await expect(hidden).toHaveValue("1416-12-27");
+  await expect(page.getByTestId("value")).toHaveText("1416-12-27");
   await expect(input).toHaveValue("1416/12/27");
   await page.getByLabel("Language", { exact: true }).selectOption("fa");
   await expect(input).toHaveValue("۱۴۱۶/۱۲/۲۷");

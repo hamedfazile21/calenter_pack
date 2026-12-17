@@ -27,7 +27,11 @@ Pass each option directly as a React prop. Styles are included automatically; no
 
 ## Values and forms
 
-`value`, `defaultValue`, `minDate`, `maxDate`, `isDateDisabled`, and `onChange` use Gregorian date-only strings (`YYYY-MM-DD`), never timestamps. The visible input uses the selected calendar’s `YYYY/MM/DD` and accepts Latin, Persian, and Arabic-Indic digits. Empty or invalid input emits `null`; invalid text remains visible, sets `aria-invalid`, and blocks native form submission. `onInvalid` reports invalid edits. `name` adds a hidden field containing the valid ISO date or an empty string.
+`value`, `defaultValue`, `onChange`, and the hidden form field use the selected calendar’s date in `YYYY-MM-DD` with Latin digits. For example, the same day is `1375-02-26` in Persian, `1996-05-15` in Gregorian, and `1416-12-26` in civil Hijri. When migrating from Gregorian-only values, convert stored dates before passing them to a Persian or Hijri calendar.
+
+`minDate`, `maxDate`, `isDateDisabled`, `data-date`, and the day styling callback’s `date` keep using Gregorian ISO dates so restrictions and selectors remain stable across calendars.
+
+ The visible input uses the selected calendar’s `YYYY/MM/DD` and accepts Latin, Persian, and Arabic-Indic digits. Empty or invalid input emits `null`; invalid text remains visible, sets `aria-invalid`, and blocks native form submission. `onInvalid` reports invalid edits. `name` adds a hidden field containing the valid selected-calendar date or an empty string.
 
 Use `value` + `onChange` for a controlled date or `defaultValue` for an uncontrolled date. To control the draft text too, use `inputValue` + `onInputChange`; the caller must update that text when changing the date externally. Do not switch between controlled and uncontrolled modes during a component's lifetime.
 
@@ -36,14 +40,14 @@ Use `value` + `onChange` for a controlled date or `defaultValue` for an uncontro
 | Prop | Default / behavior |
 | --- | --- |
 | `view` | `'dropdown'`; also `'modal'`. Clicking the input or calendar button opens it. |
-| `calendar` | `'persian'` (default), `'gregorian'`, or `'arabic'` (civil Hijri). Changes the input, month/year pickers, and day grid. Values and bounds remain Gregorian ISO strings. |
+| `calendar` | `'persian'` (default), `'gregorian'`, or `'arabic'` (civil Hijri). Changes the input, month/year pickers, and day grid. Determines the calendar used for the returned date. |
 | `type` | `'input'` (default) opens the popup from an editable field. `'button'` shows a date or placeholder button. `'calender'` always displays the calendar inline without a trigger. |
 | `theme` | `'light'` (default), `'dark'`, or `'system'`. |
 | `colors` | Optional per-mode color overrides of type `CalenderColors`. |
 | `locale` | `'fa'` (Persian); also `'en'` (English), `'fa-AF'` (Dari), and `'ar'` (Arabic). Localizes labels, digits, and layout direction; the calendar system is controlled separately by `calendar`. |
 | `timeZone` | `'Asia/Kabul'`; determines today. |
 | `allowFuture` | `true`; set to `false` to disable dates after today in `timeZone`, including typed dates and month/year navigation. Explicit `minDate`, `maxDate`, and `isDateDisabled` restrictions still apply. |
-| `value`, `defaultValue`, `onChange` | Controlled/uncontrolled ISO date or `null`. |
+| `value`, `defaultValue`, `onChange` | Date in the selected calendar or `null`. |
 | `inputValue`, `onInputChange`, `onInvalid` | Draft-text control and invalid-edit notification. |
 | `minDate`, `maxDate` | Inclusive ISO bounds; default Shamsi 1200/01/01–3177/12/29. Invalid bounds throw `RangeError`. |
 | `isDateDisabled(date)` | Disable individual ISO dates. |
@@ -56,7 +60,7 @@ Use `value` + `onChange` for a controlled date or `defaultValue` for an uncontro
 | `unstyle` | `false`; removes default colors, typography, borders, shadows, and hover/active effects. Layout, dropdown/modal positioning, sizing, and all generated and caller classes remain. |
 | `className`, `classNames`, `classNamePrefix` | Root class, per-part classes/callbacks, and additional prefixed hooks. |
 
-English uses Latin digits and left-to-right layout. Persian and Dari use Persian digits and right-to-left layout. Arabic uses Arabic-Indic digits and right-to-left layout. The calendar system is independent of language. Gregorian weeks start on Sunday; Persian and Arabic weeks start on Saturday. Switching calendars reformats a valid uncontrolled draft and keeps the same selected ISO date. Custom `title` and `placeholder` text is supplied by the caller. When controlling `inputValue`, the caller owns the displayed text, including reformatting it on language or calendar changes.
+English uses Latin digits and left-to-right layout. Persian and Dari use Persian digits and right-to-left layout. Arabic uses Arabic-Indic digits and right-to-left layout. The calendar system is independent of language. Gregorian weeks start on Sunday; Persian and Arabic weeks start on Saturday. Switching calendars reformats a valid uncontrolled draft and preserves the same day. For a controlled calendar, supply the converted `value` when changing `calendar`. Custom `title` and `placeholder` text is supplied by the caller. When controlling `inputValue`, the caller owns the displayed text, including reformatting it on language or calendar changes.
 
 Click the month or year heading to replace the day grid with a month grid or a page of 12 years. The arrows browse years in month view and pages in year view. Choosing a month/year returns to the days without committing a date. The `monthSelect` and `yearSelect` styling hooks now refer to heading buttons. Grid choices respect `minDate` and `maxDate`; `isDateDisabled` continues to apply to individual days.
 
@@ -68,7 +72,7 @@ Click the month or year heading to replace the day grid with a month grid or a p
 <Calender type="button" view="modal" placeholder="Choose a date" />
 ```
 
-The inline calendar stays visible after selection and ignores popup settings such as `view`, `open`, and `closeOnSelect`. Only `input` renders an editable text field. All three types support `value`, `onChange`, and a hidden ISO form field when `name` is provided.
+The inline calendar stays visible after selection and ignores popup settings such as `view`, `open`, and `closeOnSelect`. Only `input` renders an editable text field. All three types support `value`, `onChange`, and a hidden form field in the selected calendar when `name` is provided.
 
 ## Themes
 

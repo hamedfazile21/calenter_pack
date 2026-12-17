@@ -4,7 +4,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto("/?fixture");
   await page.getByLabel("Language", { exact: true }).selectOption("en");
 });
-test("dropdown opens on input click, respects bounds and disabled dates, selects ISO value", async ({
+test("dropdown opens on input click, respects bounds and disabled dates, returns a Jalali value", async ({
   page,
 }) => {
   await page.getByLabel("Appointment", { exact: true }).click();
@@ -15,9 +15,9 @@ test("dropdown opens on input click, respects bounds and disabled dates, selects
   await expect(panel.locator('[data-date="1996-05-20"]')).toBeDisabled();
   await panel.locator('[data-date="1996-05-16"]').click();
   await expect(panel).toHaveCount(0);
-  await expect(page.getByTestId("value")).toHaveText("1996-05-16");
+  await expect(page.getByTestId("value")).toHaveText("1375-02-27");
   await expect(page.locator('input[name="appointment"]')).toHaveValue(
-    "1996-05-16",
+    "1375-02-27",
   );
   await expect(page.getByLabel("Appointment", { exact: true })).toBeFocused();
   await expect(page.getByLabel("Independent", { exact: true })).toHaveValue(
@@ -88,7 +88,7 @@ test("unstyle preserves dropdown layout and classes while isolating appearance f
   await page.keyboard.press("ArrowRight");
   await expect(root.locator('[data-date="1996-05-16"]')).toBeFocused();
   await page.keyboard.press("Enter");
-  await expect(page.getByTestId("value")).toHaveText("1996-05-16");
+  await expect(page.getByTestId("value")).toHaveText("1375-02-27");
   // A second styled calendar keeps its appearance on the same page.
   await page.getByLabel("Independent", { exact: true }).click();
   const styled = page.locator(".calender__root").last();
@@ -175,7 +175,7 @@ test("English locale changes preserve the date with matching direction and digit
     await page.keyboard.press("ArrowLeft");
     await expect(root.locator('[data-date="1996-05-16"]')).toBeFocused();
     await page.keyboard.press("Escape");
-    await expect(page.getByTestId("value")).toHaveText("1996-05-15");
+    await expect(page.getByTestId("value")).toHaveText("1375-02-26");
   }
   await page.getByLabel("Language", { exact: true }).selectOption("en");
   await expect(input).toHaveValue("1375/02/26");
@@ -207,7 +207,7 @@ test("month and year grids replace days, respect bounds, and preserve the select
   await expect(root.getByRole("button", { name: "Next 12 years", exact: true })).toBeDisabled();
   await page.keyboard.press("Enter");
   await expect(root.locator(".calender__days")).toBeVisible();
-  await expect(page.getByTestId("value")).toHaveText("1996-05-15");
+  await expect(page.getByTestId("value")).toHaveText("1375-02-26");
   await expect(input).toHaveValue("1375/02/26");
   await root.locator(".calender__yearSelect").click();
   await page.keyboard.press("Escape");
@@ -252,7 +252,7 @@ test("future dates default to allowed and can be disabled for input and navigati
   const hidden = page.locator('input[name="independent"]');
   await input.click();
   await root.locator('[data-date="1996-05-17"]').click();
-  await expect(hidden).toHaveValue("1996-05-17");
+  await expect(hidden).toHaveValue("1375-02-28");
   await input.fill("1375/02/28");
   await expect(input).toHaveAttribute("aria-invalid", "false");
   await page.getByRole("button", { name: "Toggle future dates" }).click();
@@ -273,11 +273,11 @@ test("future dates default to allowed and can be disabled for input and navigati
   await expect(root.locator('[data-year="1376"]')).toBeDisabled();
   await root.locator('[data-year="1375"]').click();
   await root.locator('[data-date="1996-05-16"]').click();
-  await expect(hidden).toHaveValue("1996-05-16");
+  await expect(hidden).toHaveValue("1375-02-27");
   await page.getByRole("button", { name: "Toggle future dates" }).click();
   await input.click();
   await root.locator('[data-date="1996-05-17"]').click();
-  await expect(hidden).toHaveValue("1996-05-17");
+  await expect(hidden).toHaveValue("1375-02-28");
 });
 
 test("custom theme colors are local to one calendar and respect unstyle", async ({ page }) => {

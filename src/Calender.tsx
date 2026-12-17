@@ -54,10 +54,16 @@ export type CalenderState = {
 export type CalenderClassNames = Partial<
   Record<CalenderPart, string | ((state: CalenderState) => string)>
 >;
+function dateValue(day: Day) {
+  return format(day, "en").replaceAll("/", "-");
+}
+
 export type CalenderProps = {
-  /** Gregorian date-only ISO string (YYYY-MM-DD). */
+  /** Date in the selected calendar (YYYY-MM-DD, Latin digits). */
   value?: string | null;
+  /** Initial date in the selected calendar. */
   defaultValue?: string | null;
+  /** Selected calendar date (YYYY-MM-DD), or null for empty or invalid input. */
   onChange?: (value: string | null) => void;
   /** Optional controlled input text in the selected calendar, including incomplete edits. */
   inputValue?: string;
@@ -78,8 +84,11 @@ export type CalenderProps = {
   timeZone?: string;
   /** Allow dates after today in timeZone. Explicit date bounds still apply. @default true */
   allowFuture?: boolean;
+  /** Inclusive Gregorian ISO lower bound. */
   minDate?: string;
+  /** Inclusive Gregorian ISO upper bound. */
   maxDate?: string;
+  /** Receives a Gregorian ISO date, independent of the display calendar. */
   isDateDisabled?: (date: string) => boolean;
   disabled?: boolean;
   readOnly?: boolean;
@@ -135,7 +144,7 @@ export function Calender(p: CalenderProps) {
   const previousValue = useRef(value);
   const lastEmitted = useRef<string | null | undefined>(undefined);
   const [draft, setDraft] = useState(() => {
-    const d = parseISO(value);
+    const d = value && parse(value);
     return d ? format(d, locale) : "";
   });
   const raw = p.inputValue ?? draft;
@@ -225,7 +234,7 @@ export function Calender(p: CalenderProps) {
   function choose(day: Day | null) {
     if (day && blocked(day)) return;
     setText(day ? format(day, locale) : "");
-    emit(day ? gregorian(day) : null);
+    emit(day ? dateValue(day) : null);
     if (!inline && closeOnSelect) {
       returnFocus.current = input.current ?? trigger.current;
       setOpen(false);
@@ -235,7 +244,7 @@ export function Calender(p: CalenderProps) {
     const presentationChanged = previousLocale.current !== locale || previousCalendar.current !== calendar;
     const previousAdapter = getCalendar(previousCalendar.current);
     if (previousValue.current !== value && value !== lastEmitted.current) {
-      const day = parseISO(value);
+      const day = value && parse(value);
       setDraft(day ? format(day, locale) : "");
     } else if (presentationChanged) {
       setDraft((draft) => {
@@ -544,7 +553,7 @@ export function Calender(p: CalenderProps) {
         <input
           type="hidden"
           name={p.name}
-          value={selected && !invalid ? gregorian(selected) : ""}
+          value={selected && !invalid ? dateValue(selected) : ""}
           disabled={disabled}
         />
       )}
@@ -596,7 +605,7 @@ export function Calender(p: CalenderProps) {
                 setText(text);
                 const day = parse(text);
                 if (!text.trim()) emit(null);
-                else if (day && !blocked(day)) emit(gregorian(day));
+                else if (day && !blocked(day)) emit(dateValue(day));
                 else {
                   emit(null);
                   p.onInvalid?.(text);

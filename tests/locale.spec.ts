@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-test("Arabic locale localizes every calendar and preserves ISO dates when switching languages", async ({ page }) => {
+test("Arabic locale localizes every calendar and preserves calendar values when switching languages", async ({ page }) => {
   await page.goto("/?fixture");
   const root = page.locator(".custom-root");
   const input = page.getByLabel("Appointment", { exact: true });
@@ -9,14 +9,14 @@ test("Arabic locale localizes every calendar and preserves ISO dates when switch
   await expect(root).toHaveAttribute("lang", "ar");
   await expect(root).toHaveAttribute("dir", "rtl");
   await expect(input).toHaveAttribute("placeholder", "سنة / شهر / يوم");
-  for (const [calendar, draft, month, year] of [
-    ["persian", "١٣٧٥/٠٢/٢٦", "ثور", "١٣٧٥"],
-    ["gregorian", "١٩٩٦/٠٥/١٥", "مايو", "١٩٩٦"],
-    ["arabic", "١٤١٦/١٢/٢٦", "ذو الحجة", "١٤١٦"],
+  for (const [calendar, draft, month, year, value] of [
+    ["persian", "١٣٧٥/٠٢/٢٦", "ثور", "١٣٧٥", "1375-02-26"],
+    ["gregorian", "١٩٩٦/٠٥/١٥", "مايو", "١٩٩٦", "1996-05-15"],
+    ["arabic", "١٤١٦/١٢/٢٦", "ذو الحجة", "١٤١٦", "1416-12-26"],
   ]) {
     await page.getByLabel("Calendar system").selectOption(calendar!);
     await expect(input).toHaveValue(draft!);
-    await expect(hidden).toHaveValue("1996-05-15");
+    await expect(hidden).toHaveValue(value!);
     await input.click();
     const dialog = page.getByRole("dialog", { name: "اختر التاريخ", exact: true });
     await expect(dialog).toBeVisible();
@@ -34,14 +34,15 @@ test("Arabic locale localizes every calendar and preserves ISO dates when switch
     expect(await input.evaluate(el => (el as HTMLInputElement).validationMessage)).toContain("أدخل تاريخًا");
     await input.fill(draft!);
     await expect(input).toHaveAttribute("aria-invalid", "false");
-    await expect(hidden).toHaveValue("1996-05-15");
+    await expect(page.getByTestId("value")).toHaveText(value!);
+    await expect(hidden).toHaveValue(value!);
   }
   await page.getByLabel("Language", { exact: true }).selectOption("fa");
   await expect(input).toHaveValue("۱۴۱۶/۱۲/۲۶");
   await page.getByLabel("Language", { exact: true }).selectOption("en");
   await expect(input).toHaveValue("1416/12/26");
   await expect(root).toHaveAttribute("dir", "ltr");
-  await expect(hidden).toHaveValue("1996-05-15");
+  await expect(hidden).toHaveValue("1416-12-26");
 });
 
 test("playground exposes English, Persian, and Arabic locales", async ({ page }) => {
