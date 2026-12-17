@@ -43,6 +43,24 @@ export const layoutStyles = `@layer calender {
   overflow:auto;
   box-sizing:border-box;
 }
+:where(.calender__panel[data-view="inline"]) {
+  margin:0;
+  min-width:0;
+  max-width:100%;
+  max-height:none;
+  border:0;
+}
+:where(.calender__root[data-type="button"] .calender__trigger) {
+  flex:1;
+  min-width:0;
+  gap:8px;
+  justify-content:space-between;
+}
+:where(.calender__trigger bdi) {
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+}
 :where(.calender__panel[data-view="dropdown"]) {
   position:absolute;
   width:min(100%, 258px);

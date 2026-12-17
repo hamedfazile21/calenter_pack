@@ -86,3 +86,46 @@ test("theme follows the device only in system mode and uses per-mode accents", a
   await expect(panel).toHaveCSS("background-color", "rgb(24, 24, 27)");
   await expect(panel).toHaveCSS("color", "rgb(250, 250, 250)");
 });
+
+test("inline selection stays visible and carries over to the input", async ({ page }) => {
+  const preview = page.getByRole("region", { name: "Calendar preview" });
+  const type = page.getByRole("combobox", { name: "type" });
+  await type.selectOption("calender");
+  await expect(preview.getByRole("textbox")).toHaveCount(0);
+  await expect(preview.locator(".calender__trigger")).toHaveCount(0);
+  const today = preview.locator('[data-today="true"]');
+  await today.click();
+  await page.keyboard.press("Escape");
+  await expect(today).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("switch", { name: "readOnly" }).click();
+  await expect(today).toBeDisabled();
+  await page.getByRole("switch", { name: "readOnly" }).click();
+  await page.getByRole("switch", { name: "disabled" }).click();
+  await expect(preview.locator(".calender__next")).toBeDisabled();
+  await page.getByRole("switch", { name: "disabled" }).click();
+  await type.selectOption("input");
+  const input = preview.getByRole("textbox");
+  await expect(input).not.toHaveValue("");
+  await expect(input).toHaveAttribute("aria-expanded", "false");
+  await input.click();
+  await expect(today).toHaveAttribute("aria-pressed", "true");
+});
+
+test("button opens dropdown and modal, shows the date and restores focus", async ({ page }) => {
+  const preview = page.getByRole("region", { name: "Calendar preview" });
+  await page.getByRole("combobox", { name: "type" }).selectOption("button");
+  await expect(preview.getByRole("textbox")).toHaveCount(0);
+  const trigger = preview.locator(".calender__trigger");
+  await expect(trigger).toHaveAccessibleName("Select date");
+  for (const view of ["dropdown", "modal"]) {
+    await page.getByRole("combobox", { name: "view" }).selectOption(view);
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
+    await trigger.click();
+    await expect(preview.getByRole("dialog")).toHaveAttribute("data-view", view);
+    await preview.locator('[data-today="true"]').click();
+    await expect(trigger).toBeFocused();
+    await expect(trigger).toHaveText(/\d{4}\/\d{2}\/\d{2}/);
+    await preview.getByRole("button", { name: "Clear date" }).click();
+    await expect(trigger).toHaveText("Select date");
+  }
+});

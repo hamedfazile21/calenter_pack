@@ -63,10 +63,12 @@ export type CalenderProps = {
   inputValue?: string;
   onInputChange?: (text: string) => void;
   onInvalid?: (text: string) => void;
+  /** Inline calendar or popup trigger. @default "input" */
+  type?: "calender" | "input" | "button";
   /** Popup presentation. @default "dropdown" */
   view?: "modal" | "dropdown";
   open?: boolean;
-  /** Start the uncontrolled popup open. @default true */
+  /** Start the uncontrolled popup open. @default false */
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
   /** Display language and digits. @default "fa" */
@@ -107,6 +109,7 @@ export type CalenderProps = {
 };
 export function Calender(p: CalenderProps) {
   const {
+    type = "input",
     view = "dropdown",
     locale = "fa",
     calendar = "persian",
@@ -136,8 +139,9 @@ export function Calender(p: CalenderProps) {
     return d ? format(d, locale) : "";
   });
   const raw = p.inputValue ?? draft;
-  const [internalOpen, setInternalOpen] = useState(p.defaultOpen ?? true);
-  const isOpen = (p.open ?? internalOpen) && !disabled && !readOnly;
+  const inline = type === "calender";
+  const [internalOpen, setInternalOpen] = useState(p.defaultOpen ?? false);
+  const isOpen = inline || ((p.open ?? internalOpen) && !disabled && !readOnly);
   const current = today(p.timeZone);
   const min = parseISO(p.minDate ?? MIN_DATE);
   const configuredMax = parseISO(p.maxDate ?? MAX_DATE);
@@ -165,6 +169,7 @@ export function Calender(p: CalenderProps) {
   const dialog = useRef<HTMLDialogElement>(null);
   const panel = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
   const names = adapter.months(locale);
   const blocked = (day: Day) => {
@@ -221,8 +226,8 @@ export function Calender(p: CalenderProps) {
     if (day && blocked(day)) return;
     setText(day ? format(day, locale) : "");
     emit(day ? gregorian(day) : null);
-    if (closeOnSelect) {
-      returnFocus.current = input.current;
+    if (!inline && closeOnSelect) {
+      returnFocus.current = input.current ?? trigger.current;
       setOpen(false);
     }
   }
@@ -249,6 +254,7 @@ export function Calender(p: CalenderProps) {
     lastEmitted.current = undefined;
   }, [value, locale, calendar]);
   useEffect(() => {
+    if (inline) return;
     const el = dialog.current;
     if (isOpen && view === "modal" && el && !el.open) el.showModal();
     if (!isOpen && el?.open) el.close();
@@ -266,12 +272,12 @@ export function Calender(p: CalenderProps) {
             ));
       focusTarget?.focus();
     }
-  }, [isOpen, view, picker]);
+  }, [isOpen, view, picker, inline]);
   useEffect(() => {
     input.current?.setCustomValidity(invalid ? text.invalid : "");
-  }, [invalid, text.invalid]);
+  }, [invalid, text.invalid, type]);
   useEffect(() => {
-    if (!isOpen || view !== "dropdown") return;
+    if (inline || !isOpen || view !== "dropdown") return;
     const outside = (event: PointerEvent) => {
       if (!root.current?.contains(event.target as Node)) setOpen(false, false);
     };
@@ -482,7 +488,7 @@ export function Calender(p: CalenderProps) {
               const iso = gregorian(day),
                 isSelected = !!selected && gregorian(selected) === iso,
                 isToday = iso === gregorian(current),
-                isDisabled = blocked(day);
+                isDisabled = disabled || readOnly || blocked(day);
               return (
                 <button
                   type="button"
@@ -520,12 +526,13 @@ export function Calender(p: CalenderProps) {
       className={cls("root")}
       dir={rtl ? "rtl" : "ltr"}
       lang={locale}
+      data-type={type}
       data-calendar={calendar}
       data-theme={p.theme ?? "light"}
       style={p.colors && !unstyle ? colorVariables(p.colors) : undefined}
       data-unstyled={unstyle}
       onKeyDown={(e) => {
-        if (isOpen && e.key === "Escape") {
+        if (!inline && isOpen && e.key === "Escape") {
           e.preventDefault();
           e.stopPropagation();
           setOpen(false);
@@ -533,92 +540,109 @@ export function Calender(p: CalenderProps) {
       }}
     >
       <style>{layoutStyles}{!unstyle && defaultStyles}</style>
-      <div className={cls("control")} data-invalid={invalid}>
+      {p.name && (
         <input
-          {...p.inputProps}
-          ref={(node) => {
-            input.current = node;
-            if (typeof p.inputRef === "function") p.inputRef(node);
-            else if (p.inputRef) p.inputRef.current = node;
-          }}
-          id={id}
-          className={
-            [cls("input"), p.inputProps?.className].filter(Boolean).join(" ") ||
-            undefined
-          }
-          type="text"
-          dir="ltr"
-          autoComplete={p.inputProps?.autoComplete ?? "off"}
-          placeholder={p.placeholder ?? text.placeholder}
-          value={raw}
+          type="hidden"
+          name={p.name}
+          value={selected && !invalid ? gregorian(selected) : ""}
           disabled={disabled}
-          readOnly={readOnly}
-          required={p.required}
-          aria-label={p.inputProps?.["aria-label"] ?? text.date}
-          aria-invalid={p.inputProps?.["aria-invalid"] ?? invalid}
-          aria-haspopup="dialog"
-          aria-expanded={isOpen}
-          aria-controls={isOpen ? `${id}-panel` : undefined}
-          onClick={(e) => {
-            p.inputProps?.onClick?.(e);
-            if (!e.defaultPrevented && !isOpen) setOpen(true);
-          }}
-          onKeyDown={(e) => {
-            p.inputProps?.onKeyDown?.(e);
-            if (
-              !e.defaultPrevented &&
-              (e.key === "ArrowDown" || e.key === "Enter") &&
-              !isOpen
-            ) {
-              e.preventDefault();
-              setOpen(true);
-            }
-          }}
-          onChange={(e) => {
-            const text = e.target.value;
-            setText(text);
-            const day = parse(text);
-            if (!text.trim()) emit(null);
-            else if (day && !blocked(day)) emit(gregorian(day));
-            else {
-              emit(null);
-              p.onInvalid?.(text);
-            }
-          }}
         />
-        {p.name && (
-          <input
-            type="hidden"
-            name={p.name}
-            value={selected && !invalid ? gregorian(selected) : ""}
-            disabled={disabled}
-          />
-        )}
-        {clearable && raw && (
+      )}
+      {!inline && (
+        <div className={cls("control")} data-invalid={invalid}>
+          {type === "input" && (
+            <input
+              {...p.inputProps}
+              ref={(node) => {
+                input.current = node;
+                if (typeof p.inputRef === "function") p.inputRef(node);
+                else if (p.inputRef) p.inputRef.current = node;
+              }}
+              id={id}
+              className={
+                [cls("input"), p.inputProps?.className].filter(Boolean).join(" ") ||
+                undefined
+              }
+              type="text"
+              dir="ltr"
+              autoComplete={p.inputProps?.autoComplete ?? "off"}
+              placeholder={p.placeholder ?? text.placeholder}
+              value={raw}
+              disabled={disabled}
+              readOnly={readOnly}
+              required={p.required}
+              aria-label={p.inputProps?.["aria-label"] ?? text.date}
+              aria-invalid={p.inputProps?.["aria-invalid"] ?? invalid}
+              aria-haspopup="dialog"
+              aria-expanded={isOpen}
+              aria-controls={isOpen ? `${id}-panel` : undefined}
+              onClick={(e) => {
+                p.inputProps?.onClick?.(e);
+                if (!e.defaultPrevented && !isOpen) setOpen(true);
+              }}
+              onKeyDown={(e) => {
+                p.inputProps?.onKeyDown?.(e);
+                if (
+                  !e.defaultPrevented &&
+                  (e.key === "ArrowDown" || e.key === "Enter") &&
+                  !isOpen
+                ) {
+                  e.preventDefault();
+                  setOpen(true);
+                }
+              }}
+              onChange={(e) => {
+                const text = e.target.value;
+                setText(text);
+                const day = parse(text);
+                if (!text.trim()) emit(null);
+                else if (day && !blocked(day)) emit(gregorian(day));
+                else {
+                  emit(null);
+                  p.onInvalid?.(text);
+                }
+              }}
+            />
+          )}
+          {clearable && raw && (
+            <button
+              type="button"
+              className={cls("clear")}
+              aria-label={text.clear}
+              disabled={disabled || readOnly}
+              onClick={() => choose(null)}
+            >
+              <ClearIcon className={cls("icon")} />
+            </button>
+          )}
           <button
             type="button"
-            className={cls("clear")}
-            aria-label={text.clear}
+            ref={trigger}
+            id={type === "button" ? id : undefined}
+            className={cls("trigger")}
+            aria-label={type === "input" ? text.open : undefined}
+            aria-haspopup="dialog"
+            aria-expanded={isOpen}
+            aria-controls={isOpen ? `${id}-panel` : undefined}
             disabled={disabled || readOnly}
-            onClick={() => choose(null)}
+            onClick={() => setOpen(!isOpen)}
           >
-            <ClearIcon className={cls("icon")} />
+            {type === "button" && <bdi>{raw || p.placeholder || text.title}</bdi>}
+            <CalendarIcon className={cls("icon")} />
           </button>
-        )}
-        <button
-          type="button"
-          className={cls("trigger")}
-          aria-label={text.open}
-          aria-haspopup="dialog"
-          aria-expanded={isOpen}
-          aria-controls={isOpen ? `${id}-panel` : undefined}
-          disabled={disabled || readOnly}
-          onClick={() => setOpen(!isOpen)}
+        </div>
+      )}
+      {inline ? (
+        <fieldset
+          id={id}
+          className={cls("panel")}
+          data-view="inline"
+          aria-label={p.title ?? text.title}
+          disabled={disabled}
         >
-          <CalendarIcon className={cls("icon")} />
-        </button>
-      </div>
-      {view === "modal" ? (
+          {content}
+        </fieldset>
+      ) : view === "modal" ? (
         <dialog
           onKeyDown={trapFocus}
           ref={dialog}

@@ -37,6 +37,7 @@ Use `value` + `onChange` for a controlled date or `defaultValue` for an uncontro
 | --- | --- |
 | `view` | `'dropdown'`; also `'modal'`. Clicking the input or calendar button opens it. |
 | `calendar` | `'persian'` (default), `'gregorian'`, or `'arabic'` (civil Hijri). Changes the input, month/year pickers, and day grid. Values and bounds remain Gregorian ISO strings. |
+| `type` | `'input'` (default) opens the popup from an editable field. `'button'` shows a date or placeholder button. `'calender'` always displays the calendar inline without a trigger. |
 | `theme` | `'light'` (default), `'dark'`, or `'system'`. |
 | `colors` | Optional per-mode color overrides of type `CalenderColors`. |
 | `locale` | `'fa'` (Persian); also `'en'` (English), `'fa-AF'` (Dari), and `'ar'` (Arabic). Localizes labels, digits, and layout direction; the calendar system is controlled separately by `calendar`. |
@@ -46,7 +47,7 @@ Use `value` + `onChange` for a controlled date or `defaultValue` for an uncontro
 | `inputValue`, `onInputChange`, `onInvalid` | Draft-text control and invalid-edit notification. |
 | `minDate`, `maxDate` | Inclusive ISO bounds; default Shamsi 1200/01/01–3177/12/29. Invalid bounds throw `RangeError`. |
 | `isDateDisabled(date)` | Disable individual ISO dates. |
-| `open`, `defaultOpen`, `onOpenChange` | The popup starts open by default. Use `defaultOpen={false}` to start closed or `open` to control visibility. |
+| `open`, `defaultOpen`, `onOpenChange` | The popup starts closed. Use `defaultOpen` to start open or `open` to control visibility. |
 | `disabled`, `readOnly`, `required` | Standard input behavior; disabled/readonly prevent opening. |
 | `clearable` | `true`; show a clear button when a value is present. |
 | `closeOnSelect`, `showToday` | Both `true`. |
@@ -58,6 +59,16 @@ Use `value` + `onChange` for a controlled date or `defaultValue` for an uncontro
 English uses Latin digits and left-to-right layout. Persian and Dari use Persian digits and right-to-left layout. Arabic uses Arabic-Indic digits and right-to-left layout. The calendar system is independent of language. Gregorian weeks start on Sunday; Persian and Arabic weeks start on Saturday. Switching calendars reformats a valid uncontrolled draft and keeps the same selected ISO date. Custom `title` and `placeholder` text is supplied by the caller. When controlling `inputValue`, the caller owns the displayed text, including reformatting it on language or calendar changes.
 
 Click the month or year heading to replace the day grid with a month grid or a page of 12 years. The arrows browse years in month view and pages in year view. Choosing a month/year returns to the days without committing a date. The `monthSelect` and `yearSelect` styling hooks now refer to heading buttons. Grid choices respect `minDate` and `maxDate`; `isDateDisabled` continues to apply to individual days.
+
+## Display types
+
+```tsx
+<Calender type="calender" onChange={setDate} />
+<Calender type="input" view="dropdown" />
+<Calender type="button" view="modal" placeholder="Choose a date" />
+```
+
+The inline calendar stays visible after selection and ignores popup settings such as `view`, `open`, and `closeOnSelect`. Only `input` renders an editable text field. All three types support `value`, `onChange`, and a hidden ISO form field when `name` is provided.
 
 ## Themes
 

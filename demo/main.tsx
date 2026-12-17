@@ -14,6 +14,7 @@ const accents = {
 const accentNames = Object.keys(accents) as (keyof typeof accents)[];
 
 const defaults = {
+  type: "input" as "input" | "button" | "calender",
   calendar: "persian" as Calendar,
   locale: "fa" as Locale,
   view: "dropdown" as "dropdown" | "modal",
@@ -60,7 +61,6 @@ function App() {
               {...props}
               colors={{ light: { accent: light }, dark: { accent: dark } }}
               placeholder={settings.placeholder || undefined}
-              defaultOpen={false}
             />
           </div>
         </section>
@@ -74,6 +74,13 @@ function App() {
               Reset defaults
             </button>
           </div>
+          <label>type
+            <select value={settings.type} onChange={e => update({ type: e.target.value as typeof settings.type })}>
+              <option value="input">Input</option>
+              <option value="button">Button</option>
+              <option value="calender">Calendar</option>
+            </select>
+          </label>
           <label>calendar
             <select value={settings.calendar} onChange={e => update({ calendar: e.target.value as Calendar })}>
               <option value="persian">Persian</option>
@@ -89,12 +96,12 @@ function App() {
               <option value="ar">Arabic</option>
             </select>
           </label>
-          <label>view
+          {settings.type !== "calender" && <label>view
             <select value={settings.view} onChange={e => update({ view: e.target.value as "modal" | "dropdown" })}>
               <option value="dropdown">Dropdown</option>
               <option value="modal">Modal</option>
             </select>
-          </label>
+          </label>}
           <label>theme
             <select disabled={settings.unstyle} value={settings.theme} onChange={e => update({ theme: e.target.value as CalenderTheme })}>
               <option value="light">Light</option>
@@ -102,9 +109,9 @@ function App() {
               <option value="system">System</option>
             </select>
           </label>
-          <label>placeholder
+          {settings.type !== "calender" && <label>placeholder
             <input placeholder="Locale default" value={settings.placeholder} onChange={e => update({ placeholder: e.target.value })} />
-          </label>
+          </label>}
           <div className="accent" data-theme={settings.theme} role="group" aria-label="colors.accent">
             colors.accent
             <div>
@@ -116,7 +123,7 @@ function App() {
             </div>
           </div>
           <div className="switches">
-            {switches.map(key => (
+            {switches.map(key => settings.type === "calender" && key === "clearable" ? null : (
               <label key={key}>{key}
                 <input type="checkbox" role="switch" checked={settings[key]}
                   onChange={e => update({ [key]: e.target.checked })} />
