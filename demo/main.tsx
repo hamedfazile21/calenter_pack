@@ -1,87 +1,118 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Calender, type Calendar, type CalenderProps } from "../src";
+import { Calender, type Calendar, type Locale } from "../src";
 import { LibraryFixture } from "./library-fixture";
 import "./style.css";
 
-const toggle = (enabled: boolean) => enabled ? ["On", "Off"] : ["Off", "On"];
-const options = {
-  calendar: ["persian", "gregorian", "arabic"],
-  view: ["Dropdown", "Modal"], locale: ["Persian", "English", "Arabic", "Dari"], timeZone: ["Asia/Kabul", "Local", "UTC", "America/New_York"],
-  value: ["Uncontrolled", "Empty", "2026-03-21"], defaultValue: ["Empty", "2026-03-21"],
-  open: ["Uncontrolled", "Open", "Closed"], defaultOpen: toggle(true),
-  allowFuture: toggle(true), minDate: ["None", "2000-01-01", "2020-01-01"],
-  maxDate: ["None", "2030-12-31", "2040-12-31"], isDateDisabled: ["None", "Fridays"],
-  disabled: toggle(false), readOnly: toggle(false), required: toggle(false),
-  clearable: toggle(true), closeOnSelect: toggle(true), showToday: toggle(true),
-  label: ["None", "Travel date", "Date of birth"], title: ["Default", "Choose a day"],
-  placeholder: ["Default", "Year / Month / Day"], inputValue: ["Uncontrolled", "1405/01/01", "Empty"],
-  unstyle: toggle(false), className: ["None", "Violet accent"], classNames: ["None", "Round days"],
-  classNamePrefix: ["Default", "custom"], id: ["Automatic", "travel-date"], name: ["None", "travelDate"],
-  inputProps: ["Default", "Numeric keyboard"], inputRef: ["None", "Attach ref"],
-  onChange: ["Off", "Log event"], onInputChange: ["Off", "Log event"],
-  onInvalid: ["Off", "Log event"], onOpenChange: ["Off", "Log event"],
-} satisfies Record<keyof CalenderProps, string[]>;
-type Key = keyof typeof options;
-const keys = Object.keys(options) as Key[];
-const defaults = Object.fromEntries(keys.map(key => [key, options[key][0]])) as Record<Key, string>;
+const defaults = {
+  calendar: "persian" as Calendar,
+  locale: "fa" as Locale,
+  view: "dropdown" as "dropdown" | "modal",
+  label: "",
+  placeholder: "",
+  className: "violet",
+  clearable: true,
+  allowFuture: true,
+  disabled: false,
+  readOnly: false,
+  unstyle: false,
+};
+
+const switches = ["clearable", "allowFuture", "disabled", "readOnly", "unstyle"] as const;
 
 function App() {
   const [settings, setSettings] = useState(defaults);
-  const [event, setEvent] = useState("");
   const [revision, restart] = useState(0);
-  const ref = useRef<HTMLInputElement>(null);
-  const s = settings;
-  const enabled = (key: Key) => s[key] === "On";
-  const log = (key: Key, value: unknown) => {
-    if (s[key] === "Log event") setEvent(key + "(" + JSON.stringify(value) + ")");
-  };
-  const props: CalenderProps = {
-    calendar: s.calendar as Calendar,
-    locale: s.locale === "Arabic" ? "ar" : s.locale === "Persian" ? "fa" : s.locale === "Dari" ? "fa-AF" : "en",
-    view: s.view === "Modal" ? "modal" : "dropdown",
-    timeZone: s.timeZone === "Local" ? Intl.DateTimeFormat().resolvedOptions().timeZone : s.timeZone,
-    value: s.value === "Uncontrolled" ? undefined : s.value === "Empty" ? null : s.value,
-    defaultValue: s.defaultValue === "Empty" ? null : s.defaultValue,
-    inputValue: s.inputValue === "Uncontrolled" ? undefined : s.inputValue === "Empty" ? "" : s.inputValue,
-    open: s.open === "Uncontrolled" ? undefined : s.open === "Open",
-    defaultOpen: enabled("defaultOpen") ? undefined : false, allowFuture: enabled("allowFuture"),
-    minDate: s.minDate === "None" ? undefined : s.minDate,
-    maxDate: s.maxDate === "None" ? undefined : s.maxDate,
-    isDateDisabled: s.isDateDisabled === "Fridays" ? date => new Date(date).getUTCDay() === 5 : undefined,
-    disabled: enabled("disabled"), readOnly: enabled("readOnly"), required: enabled("required"),
-    clearable: enabled("clearable"), closeOnSelect: enabled("closeOnSelect"), showToday: enabled("showToday"),
-    unstyle: enabled("unstyle"), className: s.className === "None" ? undefined : "violet",
-    classNames: s.classNames === "None" ? undefined : { day: "round-day" },
-    classNamePrefix: s.classNamePrefix === "Default" ? undefined : s.classNamePrefix,
-    id: s.id === "Automatic" ? undefined : s.id, name: s.name === "None" ? undefined : s.name,
-    label: s.label === "None" ? undefined : s.label, title: s.title === "Default" ? undefined : s.title,
-    placeholder: "Select Date",
-    inputProps: s.inputProps === "Default" ? undefined : { inputMode: "numeric" },
-    inputRef: s.inputRef === "None" ? undefined : ref,
-    onChange: value => log("onChange", value), onInputChange: text => log("onInputChange", text),
-    onInvalid: text => log("onInvalid", text), onOpenChange: open => {
-      log("onOpenChange", open);
-      if (s.open !== "Uncontrolled") setSettings(current => ({ ...current, open: open ? "Open" : "Closed" }));
-    },
-  };
-  return <main className="playground">
-    <h1>Calendar playground</h1>
-    <section className="preview" aria-label="Calendar preview">
-      <div className="sample"><Calender key={revision} {...props} /></div>
-    </section>
-    <div className="settings-heading"><h2>Calendar props</h2>
-      <button onClick={() => { setSettings(defaults); setEvent(""); restart(n => n + 1); }}>Reset defaults</button>
-    </div>
-    <section className="settings" aria-label="Calendar props">{keys.map(key =>
-      <label key={key}>{key}<select value={s[key]}
-        disabled={(key === "defaultValue" && s.value !== "Uncontrolled") || (key === "defaultOpen" && s.open !== "Uncontrolled")}
-        onChange={e => { setSettings({ ...s, [key]: e.target.value }); restart(n => n + 1); }}>
-        {options[key].map(option => <option key={option}>{option}</option>)}
-      </select></label>)}</section>
-    <output aria-live="polite">{event}</output>
-  </main>;
+
+  function update(changes: Partial<typeof defaults>) {
+    setSettings(current => ({ ...current, ...changes }));
+  }
+
+  return (
+    <main className="playground">
+      <header>
+        <svg width="38" height="38" viewBox="0 0 38 38" fill="none" aria-hidden="true">
+          <rect width="38" height="38" rx="10" fill="currentColor" />
+          <g stroke="white" strokeWidth="1.8" strokeLinecap="round">
+            <rect x="9" y="10" width="20" height="19" rx="3" />
+            <path d="M14 8v5m10-5v5M9 16h20m-15 5h1m4 0h1m4 0h1m-11 4h1m4 0h1" />
+          </g>
+        </svg>
+        <h1>Calendar playground</h1>
+      </header>
+      <div className="workspace">
+        <section className="preview" aria-label="Calendar preview">
+          <h2>Live preview</h2>
+          <div className="sample">
+            <Calender
+              key={revision}
+              {...settings}
+              placeholder={settings.placeholder || undefined}
+              defaultOpen={false}
+            />
+          </div>
+        </section>
+        <section className="settings" aria-label="Calendar props">
+          <div className="settings-heading">
+            <h2>Calendar props</h2>
+            <button onClick={() => { update(defaults); restart(n => n + 1); }}>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <path d="M3 4v6h6M3 10a9 9 0 1 1 2 8" />
+              </svg>
+              Reset defaults
+            </button>
+          </div>
+          <label>calendar
+            <select value={settings.calendar} onChange={e => update({ calendar: e.target.value as Calendar })}>
+              <option value="persian">Persian</option>
+              <option value="gregorian">Gregorian</option>
+              <option value="arabic">Arabic (Hijri)</option>
+            </select>
+          </label>
+          <label>locale
+            <select value={settings.locale} onChange={e => update({ locale: e.target.value as Locale })}>
+              <option value="fa">Persian</option>
+              <option value="fa-AF">Dari</option>
+              <option value="en">English</option>
+              <option value="ar">Arabic</option>
+            </select>
+          </label>
+          <label>view
+            <select value={settings.view} onChange={e => update({ view: e.target.value as "modal" | "dropdown" })}>
+              <option value="dropdown">Dropdown</option>
+              <option value="modal">Modal</option>
+            </select>
+          </label>
+          <label>label
+            <input placeholder="None" value={settings.label} onChange={e => update({ label: e.target.value })} />
+          </label>
+          <label>placeholder
+            <input placeholder="Locale default" value={settings.placeholder} onChange={e => update({ placeholder: e.target.value })} />
+          </label>
+          <div className="accent" role="group" aria-label="className">
+            className
+            <div>
+              {["violet", "blue", "teal", "rose", "slate"].map(color => (
+                <button key={color} className={color} aria-label={color} title={color}
+                  disabled={settings.unstyle} aria-pressed={settings.className === color}
+                  onClick={() => update({ className: color })} />
+              ))}
+            </div>
+          </div>
+          <div className="switches">
+            {switches.map(key => (
+              <label key={key}>{key}
+                <input type="checkbox" role="switch" checked={settings[key]}
+                  onChange={e => update({ [key]: e.target.checked })} />
+              </label>
+            ))}
+          </div>
+        </section>
+      </div>
+    </main>
+  );
 }
+
 createRoot(document.getElementById("root")!).render(
   new URLSearchParams(location.search).has("fixture") ? <LibraryFixture /> : <App />,
 );

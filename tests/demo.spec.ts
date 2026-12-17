@@ -3,38 +3,56 @@ import { gregorian, parse } from "../demo/date";
 
 test.beforeEach(async ({ page }) => {
   await page.goto("/");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   await page.getByRole("combobox", { name: "locale", exact: true }).selectOption("English");
 });
-test("opens the calendar over the settings without shifting them", async ({ page }) => {
+test("opens the calendar without covering or shifting the controls", async ({ page }) => {
   const panel = page.locator('[data-view="dropdown"]');
-  await expect(panel).toBeVisible();
-  await page.getByRole("heading", { name: "Calendar playground" }).click();
   await expect(panel).toHaveCount(0);
   const settings = page.getByRole("region", { name: "Calendar props" });
   const before = await settings.boundingBox();
   await page.getByRole("button", { name: "Open calendar" }).click();
   await expect(panel).toBeVisible();
   expect(await settings.boundingBox()).toEqual(before);
-  expect(await panel.evaluate(el => {
-    const box = el.getBoundingClientRect();
-    const y = document.querySelector(".settings")!.getBoundingClientRect().top + 10;
-    return el.contains(document.elementFromPoint(box.left + box.width / 2, y));
-  })).toBe(true);
+  const box = await panel.boundingBox();
+  expect(box!.x + box!.width <= before!.x || box!.y + box!.height <= before!.y).toBe(true);
 });
 
-test("configures the preview and restores defaults", async ({ page }) => {
-  await expect(page.locator(".calender__days")).toBeVisible();
-  const field = (name: string) => page.getByRole("combobox", { name, exact: true });
-  await field("value").selectOption("2026-03-21");
-  await expect(field("defaultValue")).toBeDisabled();
-  await expect(page.getByRole("textbox")).toHaveValue("1405/01/01");
-  await field("disabled").selectOption("On");
-  await expect(page.getByRole("textbox")).toBeDisabled();
+test("changes visible props while keeping the selected date", async ({ page }) => {
+  const preview = page.getByRole("region", { name: "Calendar preview" });
+  const input = preview.getByRole("textbox");
+  await page.getByLabel("placeholder", { exact: true }).fill("Pick a date");
+  await expect(input).toHaveAttribute("placeholder", "Pick a date");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await input.click();
+  await preview.locator('[data-today="true"]').click();
+  const date = await input.inputValue();
+  await expect(preview.locator(".calender__clear")).toBeVisible();
+  expect(date).toBeTruthy();
+  await page.getByRole("switch", { name: "clearable" }).click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(preview.locator(".calender__clear")).toHaveCount(0);
+  await expect(input).toHaveValue(date);
+  await page.getByRole("switch", { name: "disabled" }).click();
+  await expect(input).toBeDisabled();
   await page.getByRole("button", { name: "Reset defaults" }).click();
-  await expect(page.getByRole("textbox")).toBeEmpty();
-  await expect(page.locator(".calender__days")).toBeVisible();
+  await expect(input).toBeEnabled();
+  await expect(input).toBeEmpty();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
+
+test("switching to modal waits for the user to open it", async ({ page }) => {
+  await page.getByRole("combobox", { name: "view", exact: true }).selectOption("modal");
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toHaveCount(0);
+  await page.getByRole("button", { name: "Open calendar" }).click();
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByRole("textbox", { name: "label", exact: true }).fill("Appointment");
+  await expect(dialog).toHaveCount(0);
+});
+
 test("conversion validates month lengths and leap days; recorded rule output", () => {
   expect(parse("1400/12/30")).toBeNull();
   expect(parse("1399/12/30")).not.toBeNull();

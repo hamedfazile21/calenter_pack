@@ -63,6 +63,6 @@ test("Persian is the default locale in the library and playground", async ({ pag
   await root.getByRole("button", { name: "باز کردن تقویم", exact: true }).click();
   await expect(root.getByRole("dialog", { name: "انتخاب تاریخ", exact: true })).toBeVisible();
   await page.goto("/");
-  await expect(page.getByRole("combobox", { name: "locale", exact: true })).toHaveValue("Persian");
+  await expect(page.getByRole("combobox", { name: "locale", exact: true })).toHaveValue("fa");
   await expect(page.locator(".calender__root")).toHaveAttribute("lang", "fa");
 });

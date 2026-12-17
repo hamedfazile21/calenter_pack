@@ -83,7 +83,7 @@ test("Gregorian keyboard navigation crosses months and leap days", async ({ page
   await page.goto("/");
   await page.getByRole("combobox", { name: "locale", exact: true }).selectOption("English");
   await page.getByRole("combobox", { name: "calendar", exact: true }).selectOption("gregorian");
-  const input = page.getByRole("textbox");
+  const input = page.getByRole("textbox", { name: "Date", exact: true });
   await input.fill("2024/02/28");
   await page.getByRole("heading", { name: "Calendar playground" }).click();
   await input.click();
