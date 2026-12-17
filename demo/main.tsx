@@ -92,6 +92,7 @@ function App() {
             <select value={settings.locale} onChange={e => update({ locale: e.target.value as Locale })}>
               <option value="fa">Persian</option>
               <option value="fa-AF">Dari</option>
+              <option value="ps-AF">Pashto</option>
               <option value="en">English</option>
               <option value="ar">Arabic</option>
             </select>

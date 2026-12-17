@@ -13,7 +13,13 @@ const afghanMonths = [
   "حمل", "ثور", "جوزا", "سرطان", "اسد", "سنبله",
   "میزان", "عقرب", "قوس", "جدی", "دلو", "حوت",
 ];
+const pashtoMonths = [
+  "وری", "غویی", "غبرګولی", "چنګاښ", "زمری", "وږی",
+  "تله", "لړم", "لیندۍ", "مرغومی", "سلواغه", "کب",
+];
 export const months = {
+  ps: pashtoMonths,
+  "ps-AF": pashtoMonths,
   en: [
     "Hamal", "Sawr", "Jawza", "Saratan", "Asad", "Sunbula",
     "Mizan", "Aqrab", "Qaws", "Jadi", "Dalw", "Hut",
@@ -25,12 +31,12 @@ export const months = {
     "ميزان", "عقرب", "قوس", "جدي", "دلو", "حوت",
   ],
 };
-export type Locale = keyof typeof months;
-export function digits(value: string | number, locale: Locale = "fa") {
-  if (locale === "en") return normalize(String(value));
-  const numerals = locale === "ar" ? "٠١٢٣٤٥٦٧٨٩" : "۰۱۲۳۴۵۶۷۸۹";
-  return normalize(String(value)).replace(/\d/g, (d) => numerals[Number(d)]!);
+export type Locale = keyof typeof months | (string & {});
+
+export function dateValue(day: Day) {
+  return `${day.jy}-${String(day.jm).padStart(2, "0")}-${String(day.jd).padStart(2, "0")}`;
 }
+
 export function normalize(value: string) {
   return value
     .replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 1776))
@@ -56,12 +62,6 @@ export function today(timeZone = "Asia/Kabul"): Day {
   const part = (type: string) =>
     Number(parts.find((p) => p.type === type)!.value);
   return toJalaali(part("year"), part("month"), part("day"));
-}
-export function format(day: Day, locale: Locale = "fa") {
-  return digits(
-    `${day.jy}/${String(day.jm).padStart(2, "0")}/${String(day.jd).padStart(2, "0")}`,
-    locale,
-  );
 }
 export function parse(value: string): Day | null {
   const match = /^(\d{4})[/-](\d{1,2})[/-](\d{1,2})$/.exec(normalize(value));

@@ -113,6 +113,7 @@ export const layoutStyles = `@layer calender {
   margin-bottom:4px;
 }
 :where(.calender__weekday) {
+  overflow-wrap:anywhere;
   text-align:center;
   padding:5px 0;
 }

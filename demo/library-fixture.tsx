@@ -2,20 +2,22 @@ import { useState } from "react";
 import type { Calendar, Locale } from "../src";
 import { Calender } from "../src";
 import { getCalendar } from "../src/calendar";
-import { format } from "../src/date";
+import { dateValue } from "../src/date";
 
 /** Isolated integration fixture, opened by browser tests with ?fixture. */
 export function LibraryFixture() {
   const [value, setValue] = useState<string | null>("1375-02-26");
   const [calendar, setCalendar] = useState<Calendar>("persian");
   const [locale, setLocale] = useState<Locale | undefined>(undefined);
+  const [regional, setRegional] = useState(false);
+  const [localizedOutput, setLocalizedOutput] = useState(false);
   const [unstyle, setUnstyle] = useState(false);
   const [disabled, setDisabled] = useState(false);
   const [readOnly, setReadOnly] = useState(false);
   const [allowFuture, setAllowFuture] = useState<boolean | undefined>(undefined);
   const [view, setView] = useState<"modal" | "dropdown">("dropdown");
   function externalDate(iso: string) {
-    return format(getCalendar(calendar).fromISO(iso)!, "en").replaceAll("/", "-");
+    return dateValue(getCalendar(calendar).fromISO(iso)!);
   }
 
   function changeCalendar(next: Calendar) {
@@ -23,7 +25,7 @@ export function LibraryFixture() {
     const day = value && from.parse(value);
     if (day) {
       const converted = getCalendar(next).fromDayNumber(from.toDayNumber(day));
-      setValue(format(converted, "en").replaceAll("/", "-"));
+      setValue(dateValue(converted));
     }
     setCalendar(next);
   }
@@ -38,11 +40,15 @@ export function LibraryFixture() {
       </select>
       <label htmlFor="fixture-language">Language</label>
         <select id="fixture-language" value={locale ?? "fa"} onChange={(e) => setLocale(e.target.value as Locale)}>
+          <option value="ps-AF">Pashto</option>
+          <option value="bn-BD">Bengali</option>
           <option value="en">English</option>
           <option value="fa">Farsi</option>
           <option value="fa-AF">Dari</option>
           <option value="ar">Arabic</option>
         </select>
+      <button onClick={() => setRegional(v => !v)}>Regional overrides</button>
+      <button onClick={() => setLocalizedOutput(v => !v)}>Localized output</button>
       <button onClick={() => setUnstyle((v) => !v)}>Toggle unstyle</button>
       <button onClick={() => setDisabled((v) => !v)}>Toggle disabled</button>
       <button onClick={() => setReadOnly((v) => !v)}>Toggle readonly</button>
@@ -67,6 +73,14 @@ export function LibraryFixture() {
           theme="system"
           colors={{ dark: { background: "var(--fixture-bg, #121826)", text: "#eeeeff" } }}
           locale={locale}
+          outputDigits={localizedOutput ? "locale" : "latin"}
+          {...regional && { localization: {
+            months: { 2: "Local month" },
+            weekdays: ["Sa", "Su", "Mo", "Tu", "We", "Th", "Fr"],
+            labels: { open: "Pick appointment", invalid: "Invalid appointment" },
+            direction: "rtl",
+            digits: "०१२३४५६७८९",
+          } }}
           value={value}
           onChange={setValue}
           inputProps={{ "aria-label": "Appointment" }}

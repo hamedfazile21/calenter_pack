@@ -4,6 +4,7 @@ import { ChevronLeftIcon, ChevronRightIcon } from "./icons.js";
 type Props = {
   cls: (part: CalenderPart) => string | undefined;
   rtl: boolean;
+  comma: boolean;
   monthName: string;
   year: string;
   picker: "days" | "months" | "years";
@@ -17,7 +18,7 @@ type Props = {
 };
 
 export function CalendarNavigation({
-  cls, rtl, monthName, year, picker, text, previousLabel, nextLabel,
+  cls, rtl, comma, monthName, year, picker, text, previousLabel, nextLabel,
   previousDisabled, nextDisabled, move, togglePicker,
 }: Props) {
   const PreviousIcon = rtl ? ChevronRightIcon : ChevronLeftIcon;
@@ -43,7 +44,7 @@ export function CalendarNavigation({
               aria-pressed={picker === "months"}
               onClick={() => togglePicker("months")}
             >
-              {monthName}{!rtl && ","}
+              {monthName}{comma && ","}
             </button>{" "}
           </>
           

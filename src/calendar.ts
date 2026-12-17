@@ -62,13 +62,14 @@ export function getCalendar(calendar: Calendar = "persian") {
     }
   }
   function months(locale: Locale): string[] {
-    if (calendar === "persian") return persian.months[locale];
+    if (calendar === "persian" && Object.hasOwn(persian.months, locale))
+      return persian.months[locale as keyof typeof persian.months];
     const formatter = new Intl.DateTimeFormat(locale, {
-      calendar: calendar === "arabic" ? "islamic-civil" : "gregory",
+      calendar: calendar === "arabic" ? "islamic-civil" : calendar === "persian" ? "persian" : "gregory",
       month: "long", timeZone: "UTC",
     });
     return Array.from({ length: 12 }, (_, i) => {
-      const iso = toISO({ jy: calendar === "arabic" ? 1447 : 2026, jm: i + 1, jd: 1 });
+      const iso = toISO({ jy: calendar === "arabic" ? 1447 : calendar === "persian" ? 1405 : 2026, jm: i + 1, jd: 1 });
       return formatter.format(new Date(`${iso}T00:00:00Z`));
     });
   }

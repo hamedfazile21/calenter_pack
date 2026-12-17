@@ -45,10 +45,11 @@ test("Arabic locale localizes every calendar and preserves calendar values when 
   await expect(hidden).toHaveValue("1416-12-26");
 });
 
-test("playground exposes English, Persian, and Arabic locales", async ({ page }) => {
+test("playground exposes Pashto alongside the existing regional locales", async ({ page }) => {
   await page.goto("/");
   const locale = page.getByRole("combobox", { name: "locale", exact: true });
-  for (const [language, code, direction] of [["Persian", "fa", "rtl"], ["Arabic", "ar", "rtl"], ["English", "en", "ltr"]]) {
+  await expect(locale.locator('option[value="fr-FR"]')).toHaveCount(0);
+  for (const [language, code, direction] of [["Pashto", "ps-AF", "rtl"], ["Persian", "fa", "rtl"], ["Arabic", "ar", "rtl"], ["English", "en", "ltr"]]) {
     await locale.selectOption(language!);
     await expect(page.locator(".calender__root")).toHaveAttribute("lang", code!);
     await expect(page.locator(".calender__root")).toHaveAttribute("dir", direction!);
@@ -66,4 +67,70 @@ test("Persian is the default locale in the library and playground", async ({ pag
   await page.goto("/");
   await expect(page.getByRole("combobox", { name: "locale", exact: true })).toHaveValue("fa");
   await expect(page.locator(".calender__root")).toHaveAttribute("lang", "fa");
+});
+
+test("regional overrides preserve fallback names and Latin output unless requested", async ({ page }) => {
+  await page.goto("/?fixture");
+  await page.getByLabel("Language", { exact: true }).selectOption("en");
+  const root = page.locator(".custom-root");
+  const input = root.getByRole("textbox");
+  const hidden = page.locator('input[name="appointment"]');
+  const value = page.getByTestId("value");
+  await page.getByText("Regional overrides").click();
+  await expect(root).toHaveAttribute("dir", "rtl");
+  await expect(input).toHaveValue("१३७५/०२/२६");
+  await root.getByRole("button", { name: "Pick appointment" }).click();
+  await expect(root.locator(".calender__weekday").first()).toHaveText("Sa");
+  await root.getByRole("button", { name: "Month: Local month" }).click();
+  await expect(root.locator('[data-month="1"]')).toHaveText("Hamal");
+  await root.locator('[data-month="2"]').click();
+  await root.locator('[data-date="1996-05-16"]').click();
+  await expect(value).toHaveText("1375-02-27");
+  await expect(hidden).toHaveValue("1375-02-27");
+  await page.getByText("Localized output").click();
+  await expect(hidden).toHaveValue("१३७५-०२-२७");
+  await input.fill("१३७५/०२/२६");
+  await expect(value).toHaveText("१३७५-०२-२६");
+  await input.click();
+  await root.locator('[data-date="1996-05-16"]').click();
+  await expect(value).toHaveText("१३७५-०२-२७");
+  await page.getByText("Regional overrides").click();
+  await expect(input).toHaveValue("1375/02/27");
+  await expect(hidden).toHaveValue("1375-02-27");
+});
+
+test("Intl supplies additional language names and keyboard digits", async ({ page }) => {
+  await page.goto("/?fixture");
+  const language = page.getByLabel("Language", { exact: true });
+  await language.selectOption("ps-AF");
+  await page.getByLabel("Calendar system").selectOption("gregorian");
+  const root = page.locator(".custom-root");
+  const input = root.getByRole("textbox");
+  await root.getByRole("button", { name: "کلیزه پرانیزئ" }).click();
+  await expect(root.getByRole("dialog", { name: "نېټه وټاکئ" })).toBeVisible();
+  await expect(root.locator(".calender__monthSelect")).toHaveText("مۍ");
+  await expect(root.locator(".calender__weekday").first()).toHaveText("يونۍ");
+  await page.keyboard.press("Escape");
+  await language.selectOption("bn-BD");
+  await expect(input).toHaveValue("১৯৯৬/০৫/১৫");
+  await input.fill("১৯৯৬/০৫/১৬");
+  await expect(page.getByTestId("value")).toHaveText("1996-05-16");
+});
+
+
+test("Pashto localizes Afghan months, input and validation while keeping Latin output", async ({ page }) => {
+  await page.goto("/?fixture");
+  await page.getByLabel("Language", { exact: true }).selectOption("ps-AF");
+  const root = page.locator(".custom-root");
+  const input = root.getByRole("textbox");
+  await expect(input).toHaveAttribute("placeholder", "کال / میاشت / ورځ");
+  await expect(input).toHaveValue("۱۳۷۵/۰۲/۲۶");
+  await input.click();
+  await root.getByRole("button", { name: "میاشت: غویی" }).click();
+  await expect(root.locator('[data-month="3"]')).toHaveText("غبرګولی");
+  await page.keyboard.press("Escape");
+  await input.fill("۱۳۷۵/۰۲/۲۷");
+  await expect(page.getByTestId("value")).toHaveText("1375-02-27");
+  await input.fill("۱۳۷۵/۱۳/۴۰");
+  expect(await input.evaluate(el => (el as HTMLInputElement).validationMessage)).toContain("لمریزه نېټه");
 });

@@ -14,7 +14,7 @@ export function App() {
       onChange={setDate}
       name="dateOfBirth"
       view="dropdown" // or "modal"
-      locale="fa" // default; or "en", "fa-AF", "ar"
+      locale="fa" // default; or "en", "fa-AF", "ps-AF", "ar"
       calendar="persian" // or "gregorian", "arabic"
       clearable
       allowFuture={false} // Birth dates cannot be in the future
@@ -27,11 +27,11 @@ Pass each option directly as a React prop. Styles are included automatically; no
 
 ## Values and forms
 
-`value`, `defaultValue`, `onChange`, and the hidden form field use the selected calendar’s date in `YYYY-MM-DD` with Latin digits. For example, the same day is `1375-02-26` in Persian, `1996-05-15` in Gregorian, and `1416-12-26` in civil Hijri. When migrating from Gregorian-only values, convert stored dates before passing them to a Persian or Hijri calendar.
+`value`, `defaultValue`, `onChange`, and the hidden form field use the selected calendar’s date in `YYYY-MM-DD` with Latin digits by default. For example, the same day is `1375-02-26` in Persian, `1996-05-15` in Gregorian, and `1416-12-26` in civil Hijri. When migrating from Gregorian-only values, convert stored dates before passing them to a Persian or Hijri calendar.
 
 `minDate`, `maxDate`, `isDateDisabled`, `data-date`, and the day styling callback’s `date` keep using Gregorian ISO dates so restrictions and selectors remain stable across calendars.
 
- The visible input uses the selected calendar’s `YYYY/MM/DD` and accepts Latin, Persian, and Arabic-Indic digits. Empty or invalid input emits `null`; invalid text remains visible, sets `aria-invalid`, and blocks native form submission. `onInvalid` reports invalid edits. `name` adds a hidden field containing the valid selected-calendar date or an empty string.
+The visible input uses the selected calendar’s `YYYY/MM/DD` and accepts the configured digits as well as Latin, Persian, and Arabic-Indic digits. Empty or invalid input emits `null`; invalid text remains visible, sets `aria-invalid`, and blocks native form submission. `onInvalid` reports invalid edits. `name` adds a hidden field containing the valid selected-calendar date or an empty string.
 
 Use `value` + `onChange` for a controlled date or `defaultValue` for an uncontrolled date. To control the draft text too, use `inputValue` + `onInputChange`; the caller must update that text when changing the date externally. Do not switch between controlled and uncontrolled modes during a component's lifetime.
 
@@ -44,7 +44,9 @@ Use `value` + `onChange` for a controlled date or `defaultValue` for an uncontro
 | `type` | `'input'` (default) opens the popup from an editable field. `'button'` shows a date or placeholder button. `'calender'` always displays the calendar inline without a trigger. |
 | `theme` | `'light'` (default), `'dark'`, or `'system'`. |
 | `colors` | Optional per-mode color overrides of type `CalenderColors`. |
-| `locale` | `'fa'` (Persian); also `'en'` (English), `'fa-AF'` (Dari), and `'ar'` (Arabic). Localizes labels, digits, and layout direction; the calendar system is controlled separately by `calendar`. |
+| `locale` | Language tag such as `fa` (default), `fa-AF`, `ps-AF`, `en`, or `ar`. |
+| `localization` | Optional overrides for months, weekdays, labels, direction, and digits. |
+| `outputDigits` | `"latin"` (default) or `"locale"` for the digits used in `onChange` and the hidden form field. |
 | `timeZone` | `'Asia/Kabul'`; determines today. |
 | `allowFuture` | `true`; set to `false` to disable dates after today in `timeZone`, including typed dates and month/year navigation. Explicit `minDate`, `maxDate`, and `isDateDisabled` restrictions still apply. |
 | `value`, `defaultValue`, `onChange` | Date in the selected calendar or `null`. |
@@ -60,9 +62,44 @@ Use `value` + `onChange` for a controlled date or `defaultValue` for an uncontro
 | `unstyle` | `false`; removes default colors, typography, borders, shadows, and hover/active effects. Layout, dropdown/modal positioning, sizing, and all generated and caller classes remain. |
 | `className`, `classNames`, `classNamePrefix` | Root class, per-part classes/callbacks, and additional prefixed hooks. |
 
-English uses Latin digits and left-to-right layout. Persian and Dari use Persian digits and right-to-left layout. Arabic uses Arabic-Indic digits and right-to-left layout. The calendar system is independent of language. Gregorian weeks start on Sunday; Persian and Arabic weeks start on Saturday. Switching calendars reformats a valid uncontrolled draft and preserves the same day. For a controlled calendar, supply the converted `value` when changing `calendar`. Custom `title` and `placeholder` text is supplied by the caller. When controlling `inputValue`, the caller owns the displayed text, including reformatting it on language or calendar changes.
+English uses Latin digits and left-to-right layout. Persian, Dari, and Pashto use Persian digits and right-to-left layout. Arabic uses Arabic-Indic digits and right-to-left layout. The calendar system is independent of language. Gregorian weeks start on Sunday; Persian and Arabic weeks start on Saturday. Switching calendars reformats a valid uncontrolled draft and preserves the same day. For a controlled calendar, supply the converted `value` when changing `calendar`. Custom `title` and `placeholder` text is supplied by the caller. When controlling `inputValue`, the caller owns the displayed text, including reformatting it on language or calendar changes.
 
 Click the month or year heading to replace the day grid with a month grid or a page of 12 years. The arrows browse years in month view and pages in year view. Choosing a month/year returns to the days without committing a date. The `monthSelect` and `yearSelect` styling hooks now refer to heading buttons. Grid choices respect `minDate` and `maxDate`; `isDateDisabled` continues to apply to individual days.
+
+## Custom languages and regional names
+
+Use `locale` for the language and `calendar` for date calculations. Override only the names your region uses differently. For example, this changes two transliterations and keeps the other ten English month names.
+
+```tsx
+<Calender
+  locale="en"
+  calendar="persian"
+  localization={{ months: { 2: "Saur", 3: "Jauza" } }}
+/>
+```
+
+Month keys are 1–12 in the active calendar. Supply seven weekdays starting with Saturday. The component reorders them for Gregorian calendars. Use ten distinct digit characters in order from zero to nine. You can reuse a typed configuration across components.
+
+```tsx
+import type { Localization } from "calender";
+
+const regional: Localization = {
+  direction: "rtl",
+  digits: "۰۱۲۳۴۵۶۷۸۹",
+  labels: { title: "انتخاب روز", open: "نمایش تقویم" },
+};
+
+<Calender
+  locale="fa-AF"
+  localization={regional}
+  defaultValue="1405-01-01"
+  outputDigits="locale"
+/>
+```
+
+With these digits, selecting the first day of 1405 returns `۱۴۰۵-۰۱-۰۱`. Omit `outputDigits` to receive `1405-01-01`. The separator stays the same and clearing still emits `null`. Changing the display settings alone does not fire `onChange`.
+
+The built-in locales retain their existing names. For additional language tags, browser `Intl` support determines the available month names, weekdays, and digits. UI messages use Persian, Pashto, Arabic, or English by language, with English as the fallback. Supply `localization.labels` for other translations, including accessible button names and the `invalid` message. The package exports `CalendarLabels` for the complete set. Explicit overrides take precedence.
 
 ## Display types
 

@@ -1,14 +1,14 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import type {
   ComponentPropsWithoutRef,
   KeyboardEvent,
   Ref,
 } from "react";
-import { digits, format } from "./date.js";
+import { dateValue } from "./date.js";
 import { getCalendar, MIN_DATE, MAX_DATE } from "./calendar.js";
 import type { Calendar } from "./calendar.js";
 import type { Day, Locale } from "./date.js";
-import { labels } from "./locale.js";
+import { digitFormatter, localeDefaults, localize, type Localization } from "./locale.js";
 import { CalendarNavigation } from "./components/CalendarNavigation.js";
 import { CalendarIcon, ClearIcon } from "./components/icons.js";
 import { colorVariables, type CalenderColors, type CalenderTheme } from "./theme.js";
@@ -54,10 +54,6 @@ export type CalenderState = {
 export type CalenderClassNames = Partial<
   Record<CalenderPart, string | ((state: CalenderState) => string)>
 >;
-function dateValue(day: Day) {
-  return format(day, "en").replaceAll("/", "-");
-}
-
 export type CalenderProps = {
   /** Date in the selected calendar (YYYY-MM-DD, Latin digits). */
   value?: string | null;
@@ -79,6 +75,10 @@ export type CalenderProps = {
   onOpenChange?: (open: boolean) => void;
   /** Display language and digits. @default "fa" */
   locale?: Locale;
+  /** Override individual month names, weekdays, labels, direction or digits. */
+  localization?: Localization;
+  /** Digits for onChange and form submissions. @default "latin" */
+  outputDigits?: "latin" | "locale";
   /** Calendar system. Arabic uses civil Hijri. @default "persian" */
   calendar?: Calendar;
   timeZone?: string;
@@ -132,10 +132,15 @@ export function Calender(p: CalenderProps) {
     allowFuture = true,
   } = p;
   const adapter = getCalendar(calendar);
-  const { toISO: gregorian, fromISO: parseISO, parse, today } = adapter;
-  const text = labels(locale, calendar);
-  const rtl = locale !== "en";
-  const previousLocale = useRef(locale);
+  const { toISO: gregorian, fromISO: parseISO, today } = adapter;
+  const defaults = useMemo(() => localeDefaults(locale, calendar), [locale, calendar]);
+  const { names, text, rtl } = localize(defaults, calendar, p.localization);
+  const symbols = p.localization?.digits ?? defaults.digits;
+  const numbers = useMemo(() => digitFormatter(symbols), [symbols]);
+  const { format, digits } = numbers;
+  const parse = (value: string) => adapter.parse(numbers.latin(value));
+  const output = (day: Day) => p.outputDigits === "locale" ? digits(dateValue(day)) : dateValue(day);
+  const previousNumbers = useRef(numbers);
   const previousCalendar = useRef(calendar);
   const uid = useId();
   const id = p.id ?? uid;
@@ -145,7 +150,7 @@ export function Calender(p: CalenderProps) {
   const lastEmitted = useRef<string | null | undefined>(undefined);
   const [draft, setDraft] = useState(() => {
     const d = value && parse(value);
-    return d ? format(d, locale) : "";
+    return d ? format(d) : "";
   });
   const raw = p.inputValue ?? draft;
   const inline = type === "calender";
@@ -180,7 +185,6 @@ export function Calender(p: CalenderProps) {
   const input = useRef<HTMLInputElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
-  const names = adapter.months(locale);
   const blocked = (day: Day) => {
     const iso = gregorian(day);
     return iso < minISO || iso > maxISO || !!p.isDateDisabled?.(iso);
@@ -233,24 +237,25 @@ export function Calender(p: CalenderProps) {
   }
   function choose(day: Day | null) {
     if (day && blocked(day)) return;
-    setText(day ? format(day, locale) : "");
-    emit(day ? dateValue(day) : null);
+    setText(day ? format(day) : "");
+    emit(day ? output(day) : null);
     if (!inline && closeOnSelect) {
       returnFocus.current = input.current ?? trigger.current;
       setOpen(false);
     }
   }
   useEffect(() => {
-    const presentationChanged = previousLocale.current !== locale || previousCalendar.current !== calendar;
+    const presentationChanged = previousNumbers.current !== numbers || previousCalendar.current !== calendar;
+    const oldNumbers = previousNumbers.current;
     const previousAdapter = getCalendar(previousCalendar.current);
     if (previousValue.current !== value && value !== lastEmitted.current) {
       const day = value && parse(value);
-      setDraft(day ? format(day, locale) : "");
+      setDraft(day ? format(day) : "");
     } else if (presentationChanged) {
       setDraft((draft) => {
-        const day = previousAdapter.parse(draft);
+        const day = previousAdapter.parse(oldNumbers.latin(draft));
         const converted = day && parseISO(previousAdapter.toISO(day));
-        return converted ? format(converted, locale) : draft;
+        return converted ? format(converted) : draft;
       });
     }
     if (previousCalendar.current !== calendar) {
@@ -258,10 +263,10 @@ export function Calender(p: CalenderProps) {
       setPicker("days");
     }
     previousValue.current = value;
-    previousLocale.current = locale;
+    previousNumbers.current = numbers;
     previousCalendar.current = calendar;
     lastEmitted.current = undefined;
-  }, [value, locale, calendar]);
+  }, [value, numbers, calendar]);
   useEffect(() => {
     if (inline) return;
     const el = dialog.current;
@@ -409,8 +414,9 @@ export function Calender(p: CalenderProps) {
       <CalendarNavigation
         cls={cls}
         rtl={rtl}
+        comma={!rtl && defaults.lang.split("-")[0] === "en"}
         monthName={names[month.jm - 1]!}
-        year={digits(month.jy, locale)}
+        year={digits(month.jy)}
         picker={picker}
         text={text}
         previousLabel={previousLabel}
@@ -471,7 +477,7 @@ export function Calender(p: CalenderProps) {
                   setPicker("days");
                 }}
               >
-                {digits(year, locale)}
+                {digits(year)}
               </button>
             );
           })}
@@ -479,8 +485,8 @@ export function Calender(p: CalenderProps) {
       ) : (
         <>
           <div className={cls("weekdays")} aria-hidden="true">
-            {text.weekdays.map((d) => (
-              <span className={cls("weekday")} key={d}>
+            {text.weekdays.map((d, index) => (
+              <span className={cls("weekday")} key={index}>
                 {d}
               </span>
             ))}
@@ -512,7 +518,7 @@ export function Calender(p: CalenderProps) {
                   data-selected={isSelected}
                   data-today={isToday}
                   data-focus-day={day.jd === focused?.jd}
-                  aria-label={`${digits(day.jd, locale)} ${names[month.jm - 1]} ${digits(month.jy, locale)}`}
+                  aria-label={`${digits(day.jd)} ${names[month.jm - 1]} ${digits(month.jy)}`}
                   aria-pressed={isSelected}
                   aria-current={isToday ? "date" : undefined}
                   disabled={isDisabled}
@@ -520,7 +526,7 @@ export function Calender(p: CalenderProps) {
                   onKeyDown={(e) => keyboard(e, day)}
                   onClick={() => choose(day)}
                 >
-                  {digits(day.jd, locale)}
+                  {digits(day.jd)}
                 </button>
               );
             })}
@@ -534,7 +540,7 @@ export function Calender(p: CalenderProps) {
       ref={root}
       className={cls("root")}
       dir={rtl ? "rtl" : "ltr"}
-      lang={locale}
+      lang={defaults.lang}
       data-type={type}
       data-calendar={calendar}
       data-theme={p.theme ?? "light"}
@@ -553,7 +559,7 @@ export function Calender(p: CalenderProps) {
         <input
           type="hidden"
           name={p.name}
-          value={selected && !invalid ? dateValue(selected) : ""}
+          value={selected && !invalid ? output(selected) : ""}
           disabled={disabled}
         />
       )}
@@ -605,7 +611,7 @@ export function Calender(p: CalenderProps) {
                 setText(text);
                 const day = parse(text);
                 if (!text.trim()) emit(null);
-                else if (day && !blocked(day)) emit(dateValue(day));
+                else if (day && !blocked(day)) emit(output(day));
                 else {
                   emit(null);
                   p.onInvalid?.(text);
