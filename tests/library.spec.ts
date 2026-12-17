@@ -279,3 +279,13 @@ test("future dates default to allowed and can be disabled for input and navigati
   await root.locator('[data-date="1996-05-17"]').click();
   await expect(hidden).toHaveValue("1996-05-17");
 });
+
+test("custom theme colors are local to one calendar and respect unstyle", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "dark" });
+  const control = page.locator(".custom-root .calender__control");
+  await expect(control).toHaveCSS("background-color", "rgb(18, 24, 38)");
+  await expect(control).toHaveCSS("color", "rgb(238, 238, 255)");
+  await expect(page.locator(".calender__control").last()).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await page.getByRole("button", { name: "Toggle unstyle" }).click();
+  await expect(control).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+});

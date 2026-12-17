@@ -48,6 +48,8 @@ export function LibraryFixture() {
         <Calender
           defaultOpen={false}
           calendar={calendar}
+          theme="system"
+          colors={{ dark: { background: "var(--fixture-bg, #121826)", text: "#eeeeff" } }}
           locale={locale}
           value={value}
           onChange={setValue}

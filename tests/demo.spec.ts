@@ -60,3 +60,29 @@ test("conversion validates month lengths and leap days; recorded rule output", (
   expect(gregorian({ jy: 1371, jm: 1, jd: 1 })).toBe("1992-03-21");
 });
 
+
+test("theme follows the device only in system mode and uses per-mode accents", async ({ page }) => {
+  const theme = page.getByRole("combobox", { name: "theme" });
+  const control = page.locator(".calender__control");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await expect(control).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await theme.selectOption("system");
+  await expect(control).toHaveCSS("background-color", "rgb(24, 24, 27)");
+  await page.getByRole("button", { name: "teal" }).click();
+  await expect(page.getByRole("button", { name: "teal" })).toHaveCSS("background-color", "rgb(94, 234, 212)");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.getByRole("button", { name: "Open calendar" }).click();
+  const panel = page.getByRole("dialog");
+  const today = panel.locator('[data-today="true"]');
+  await expect(panel).toHaveCSS("background-color", "rgb(24, 24, 27)");
+  await expect(today).toHaveCSS("background-color", "rgb(94, 234, 212)");
+  await page.emulateMedia({ colorScheme: "light" });
+  await expect(panel).toHaveCSS("background-color", "rgb(255, 255, 255)");
+  await expect(today).toHaveCSS("background-color", "rgb(0, 134, 117)");
+  await page.keyboard.press("Escape");
+  await theme.selectOption("dark");
+  await page.getByRole("combobox", { name: "view" }).selectOption("modal");
+  await page.getByRole("button", { name: "Open calendar" }).click();
+  await expect(panel).toHaveCSS("background-color", "rgb(24, 24, 27)");
+  await expect(panel).toHaveCSS("color", "rgb(250, 250, 250)");
+});

@@ -11,6 +11,7 @@ import type { Day, Locale } from "./date.js";
 import { labels } from "./locale.js";
 import { CalendarNavigation } from "./components/CalendarNavigation.js";
 import { CalendarIcon, ClearIcon } from "./components/icons.js";
+import { colorVariables, type CalenderColors, type CalenderTheme } from "./theme.js";
 import { defaultStyles, layoutStyles } from "./styles.js";
 
 export type CalenderPart =
@@ -87,6 +88,10 @@ export type CalenderProps = {
   showToday?: boolean;
   /** Remove default appearance while retaining layout, positioning, and styling hooks. @default false */
   unstyle?: boolean;
+  /** Use the device color scheme with "system". @default "light" */
+  theme?: CalenderTheme;
+  /** Optional per-theme CSS color overrides. */
+  colors?: CalenderColors;
   className?: string;
   classNamePrefix?: string;
   classNames?: CalenderClassNames;
@@ -516,6 +521,8 @@ export function Calender(p: CalenderProps) {
       dir={rtl ? "rtl" : "ltr"}
       lang={locale}
       data-calendar={calendar}
+      data-theme={p.theme ?? "light"}
+      style={p.colors && !unstyle ? colorVariables(p.colors) : undefined}
       data-unstyled={unstyle}
       onKeyDown={(e) => {
         if (isOpen && e.key === "Escape") {

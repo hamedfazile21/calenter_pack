@@ -7,3 +7,4 @@ export type {
 } from "./Calender.js";
 export type { Locale } from "./date.js";
 export type { Calendar } from "./calendar.js";
+export type { CalenderTheme, CalenderColors } from "./theme.js";

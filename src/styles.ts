@@ -1,3 +1,5 @@
+import { themeStyles } from "./theme.js";
+
 // Layout remains available in unstyled mode; appearance is scoped per instance.
 // The low-priority layer lets ordinary CSS and Tailwind utilities override defaults.
 export const layoutStyles = `@layer calender {
@@ -140,19 +142,16 @@ export const layoutStyles = `@layer calender {
 }`;
 
 export const defaultStyles = `@layer calender {
+${themeStyles}
 :where(.calender__root:not([data-unstyled="true"])) {
-  --calender-accent:#007bff;
-  --calender-muted:#64748b;
-  --calender-hover:#eff6ff;
-  --calender-border:#cbd5e1;
   font:14px/1.5 "Segoe UI",Arial,sans-serif;
-  color:#111;
+  color:var(--calender-text);
   -webkit-font-smoothing:antialiased;
 }
 :where(.calender__root:not([data-unstyled="true"]) .calender__control) {
   border:1px solid var(--calender-border);
   border-radius:6px;
-  background:#fff;
+  background:var(--calender-background);
   box-shadow:none;
   transition:border-color .15s ease,box-shadow .15s ease;
 }
@@ -169,6 +168,10 @@ export const defaultStyles = `@layer calender {
   outline:none;
   letter-spacing:.025em;
 }
+:where(.calender__root:not([data-unstyled="true"]) .calender__input)::placeholder {
+  color:var(--calender-muted);
+  opacity:1;
+}
 :where(.calender__root:not([data-unstyled="true"]) .calender__trigger,.calender__root:not([data-unstyled="true"]) .calender__clear,.calender__root:not([data-unstyled="true"]) .calender__close,.calender__root:not([data-unstyled="true"]) .calender__previous,.calender__root:not([data-unstyled="true"]) .calender__next,.calender__root:not([data-unstyled="true"]) .calender__today) {
   font:inherit;
   border:0;
@@ -183,13 +186,13 @@ export const defaultStyles = `@layer calender {
 :where(.calender__root:not([data-unstyled="true"]) .calender__panel) {
   font:inherit;
   color:inherit;
-  background:#fff;
+  background:var(--calender-background);
   border:1px solid var(--calender-border);
   border-radius:6px;
-  box-shadow:0 0 4px 1px #94a3b866;
+  box-shadow:0 0 4px 1px var(--calender-shadow);
 }
 :where(.calender__root:not([data-unstyled="true"]) .calender__panel)::backdrop {
-  background:#0f172a40;
+  background:var(--calender-backdrop);
   backdrop-filter:blur(3px);
 }
 :where(.calender__root:not([data-unstyled="true"]) .calender__title) {
@@ -232,8 +235,8 @@ export const defaultStyles = `@layer calender {
 }
 :where(.calender__root:not([data-unstyled="true"]) .calender__day[data-today="true"]) {
   background:var(--calender-accent);
-  border-color:#fff;
-  color:#fff;
+  border-color:var(--calender-background);
+  color:var(--calender-accent-text);
   box-shadow:0 0 0 2px var(--calender-accent);
 }
 :where(.calender__root:not([data-unstyled="true"]) .calender__monthOption,.calender__root:not([data-unstyled="true"]) .calender__yearOption) {
@@ -247,17 +250,17 @@ export const defaultStyles = `@layer calender {
 }
 :where(.calender__root:not([data-unstyled="true"]) .calender__day[data-selected="true"],.calender__root:not([data-unstyled="true"]) .calender__monthOption[aria-pressed="true"],.calender__root:not([data-unstyled="true"]) .calender__yearOption[aria-pressed="true"]) {
   background:var(--calender-accent);
-  border-color:#fff;
-  color:#fff;
+  border-color:var(--calender-background);
+  color:var(--calender-accent-text);
   font-weight:400;
   box-shadow:0 0 0 2px var(--calender-accent);
 }
 :where(.calender__root:not([data-unstyled="true"]) .calender__monthOption[aria-pressed="true"],.calender__root:not([data-unstyled="true"]) .calender__yearOption[aria-pressed="true"]) {
   border-color:var(--calender-accent);
-  box-shadow:0 1px 4px #0f172a40;
+  box-shadow:0 1px 4px var(--calender-shadow);
 }
 :where(.calender__root:not([data-unstyled="true"]) button:disabled) {
-  color:#cbd5e1;
+  color:var(--calender-disabled);
   box-shadow:none;
 }
 :where(.calender__root:not([data-unstyled="true"]) input:disabled,.calender__root:not([data-unstyled="true"]) select:disabled) {
@@ -275,10 +278,10 @@ export const defaultStyles = `@layer calender {
   color:var(--calender-muted);
 }
 :where(.calender__root:not([data-unstyled="true"]) .calender__control[data-invalid="true"]) {
-  border-color:#dc2626;
+  border-color:var(--calender-error);
 }
 :where(.calender__root:not([data-unstyled="true"]) .calender__control[data-invalid="true"]:focus-within) {
-  box-shadow:0 0 0 3px #dc262612;
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--calender-error) 7%,transparent);
 }
 @media (prefers-reduced-motion:no-preference) {
 :where(.calender__root:not([data-unstyled="true"]) button) {

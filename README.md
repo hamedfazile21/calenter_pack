@@ -37,6 +37,8 @@ Use `value` + `onChange` for a controlled date or `defaultValue` for an uncontro
 | --- | --- |
 | `view` | `'dropdown'`; also `'modal'`. Clicking the input or calendar button opens it. |
 | `calendar` | `'persian'` (default), `'gregorian'`, or `'arabic'` (civil Hijri). Changes the input, month/year pickers, and day grid. Values and bounds remain Gregorian ISO strings. |
+| `theme` | `'light'` (default), `'dark'`, or `'system'`. |
+| `colors` | Optional per-mode color overrides of type `CalenderColors`. |
 | `locale` | `'fa'` (Persian); also `'en'` (English), `'fa-AF'` (Dari), and `'ar'` (Arabic). Localizes labels, digits, and layout direction; the calendar system is controlled separately by `calendar`. |
 | `timeZone` | `'Asia/Kabul'`; determines today. |
 | `allowFuture` | `true`; set to `false` to disable dates after today in `timeZone`, including typed dates and month/year navigation. Explicit `minDate`, `maxDate`, and `isDateDisabled` restrictions still apply. |
@@ -56,6 +58,29 @@ Use `value` + `onChange` for a controlled date or `defaultValue` for an uncontro
 English uses Latin digits and left-to-right layout. Persian and Dari use Persian digits and right-to-left layout. Arabic uses Arabic-Indic digits and right-to-left layout. The calendar system is independent of language. Gregorian weeks start on Sunday; Persian and Arabic weeks start on Saturday. Switching calendars reformats a valid uncontrolled draft and keeps the same selected ISO date. Custom `title` and `placeholder` text is supplied by the caller. When controlling `inputValue`, the caller owns the displayed text, including reformatting it on language or calendar changes.
 
 Click the month or year heading to replace the day grid with a month grid or a page of 12 years. The arrows browse years in month view and pages in year view. Choosing a month/year returns to the days without committing a date. The `monthSelect` and `yearSelect` styling hooks now refer to heading buttons. Grid choices respect `minDate` and `maxDate`; `isDateDisabled` continues to apply to individual days.
+
+## Themes
+
+Choose a fixed theme or use `system` to follow the device through CSS `prefers-color-scheme`. The input and popup share the same palette in dropdown and modal views.
+
+```tsx
+<Calender
+  theme="system"
+  colors={{
+    light: { background: "#ffffff", text: "#18181b", accent: "#6441c4" },
+    dark: {
+      background: "var(--app-surface, #18181b)",
+      text: "#fafafa",
+      accent: "#c4b5fd",
+      accentText: "#1e123f",
+    },
+  }}
+/>
+```
+
+Both palettes and every field are optional. Omitted colors keep their built-in defaults. Use `accentText` for text on selected dates and options. Other keys are `background`, `text`, `accent`, `muted`, `border`, `hover`, `disabled`, `error`, `shadow`, and `backdrop`. The package exports `CalenderTheme` and `CalenderColors`.
+
+The root exposes `data-theme` and CSS variables such as `--calender-background`, `--calender-text`, and `--calender-accent-text`. Setting a variable directly on the root overrides the active palette in both modes. Use `colors` for per-mode overrides. With `unstyle`, the calendar skips the built-in palettes and color overrides.
 
 ## CSS and Tailwind
 

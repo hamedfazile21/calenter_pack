@@ -56,19 +56,17 @@ body { margin: 0; }
   font: 14px system-ui;
 }
 .settings :focus-visible { outline: 2px solid var(--purple); outline-offset: 3px; }
-.violet { --calender-accent: #6743dc; }
-.blue { --calender-accent: #007bff; }
-.teal { --calender-accent: #008675; }
-.rose { --calender-accent: #d33265; }
-.slate { --calender-accent: #38465b; }
+.accent { color-scheme: light; }
+.accent[data-theme="dark"] { color-scheme: dark; }
+.accent[data-theme="system"] { color-scheme: light dark; }
 .accent button {
-  background: var(--calender-accent);
+  background: currentColor;
   width: 24px;
   height: 24px;
   border-radius: 50%;
   border: 3px solid white;
 }
-.accent button[aria-pressed=true] { box-shadow: 0 0 0 2px var(--calender-accent); }
+.accent button[aria-pressed=true] { box-shadow: 0 0 0 2px currentColor; }
 .accent button:disabled { opacity: .4; cursor: default; }
 .switches {
   display: grid;

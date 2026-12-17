@@ -1,15 +1,25 @@
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Calender, type Calendar, type Locale } from "../src";
+import { Calender, type Calendar, type CalenderTheme, type Locale } from "../src";
 import { LibraryFixture } from "./library-fixture";
 import "./style.css";
+
+const accents = {
+  violet: ["#6743dc", "#b49bff"],
+  blue: ["#007bff", "#60a5fa"],
+  teal: ["#008675", "#5eead4"],
+  rose: ["#d33265", "#fda4af"],
+  slate: ["#38465b", "#cbd5e1"],
+} as const;
+const accentNames = Object.keys(accents) as (keyof typeof accents)[];
 
 const defaults = {
   calendar: "persian" as Calendar,
   locale: "fa" as Locale,
   view: "dropdown" as "dropdown" | "modal",
   placeholder: "",
-  className: "violet",
+  theme: "light" as CalenderTheme,
+  accent: "violet" as keyof typeof accents,
   clearable: true,
   allowFuture: true,
   disabled: false,
@@ -27,6 +37,8 @@ function App() {
     setSettings(current => ({ ...current, ...changes }));
   }
 
+  const { accent, ...props } = settings;
+  const [light, dark] = accents[accent];
   return (
     <main className="playground">
       <header>
@@ -45,7 +57,8 @@ function App() {
           <div className="sample">
             <Calender
               key={revision}
-              {...settings}
+              {...props}
+              colors={{ light: { accent: light }, dark: { accent: dark } }}
               placeholder={settings.placeholder || undefined}
               defaultOpen={false}
             />
@@ -82,16 +95,23 @@ function App() {
               <option value="modal">Modal</option>
             </select>
           </label>
+          <label>theme
+            <select disabled={settings.unstyle} value={settings.theme} onChange={e => update({ theme: e.target.value as CalenderTheme })}>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+              <option value="system">System</option>
+            </select>
+          </label>
           <label>placeholder
             <input placeholder="Locale default" value={settings.placeholder} onChange={e => update({ placeholder: e.target.value })} />
           </label>
-          <div className="accent" role="group" aria-label="className">
-            className
+          <div className="accent" data-theme={settings.theme} role="group" aria-label="colors.accent">
+            colors.accent
             <div>
-              {["violet", "blue", "teal", "rose", "slate"].map(color => (
-                <button key={color} className={color} aria-label={color} title={color}
-                  disabled={settings.unstyle} aria-pressed={settings.className === color}
-                  onClick={() => update({ className: color })} />
+              {accentNames.map(color => (
+                <button key={color} style={{ color: `light-dark(${accents[color][0]}, ${accents[color][1]})` }} aria-label={color} title={color}
+                  disabled={settings.unstyle} aria-pressed={accent === color}
+                  onClick={() => update({ accent: color })} />
               ))}
             </div>
           </div>
